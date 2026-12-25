@@ -1,4 +1,4 @@
-/* 《别接》手机界面版
+/* 反诈站 · 手机与像素小镇联动版
    桌面 / 微信 / 短信 / 通话记录 / 备忘录 / 钱包 / 相册
    剧情按 data/story.json 的固定顺序推进，每个角色一个会话。
 */
@@ -83,7 +83,7 @@ const S = {
   money: 8000, trust: 50, alert: 50, blackout: 0, kept: 0, flags: [],
   msgs: {}, unread: {}, calls: [], sms: [], notes: [], ledger: [], log: [],
   view: 'home', chatWith: null, filter: '全部', tab: 'wx', seq: 0, toast: null,
-  epoch: 0, keptThisStep: false, rejectCount: 0,
+  epoch: 0, keptThisStep: false, rejectCount: 0, verified: {}, doneSteps: [],
   profile: null, edit: '', draft: '', login: null,
   user: null, authMode: 'login', authName: '', authMsg: '',
   saved: null, saveT: null
@@ -230,7 +230,7 @@ function startGame() {
   const st = S.meta.start;
   S.epoch = (S.epoch || 0) + 1;
   Object.assign(S, {
-    idx: -1, beat: 0, ev: null, contact: null, busy: false, over: false, keptThisStep: false, rejectCount: 0,
+    idx: -1, beat: 0, ev: null, contact: null, busy: false, over: false, keptThisStep: false, rejectCount: 0, verified: {}, doneSteps: [],
     day: 1, time: '06:40',
     money: st.money, trust: st.trust, alert: st.alert, blackout: 0, kept: 0, flags: [],
     msgs: {}, unread: {}, calls: [], ledger: [], log: [],
@@ -253,6 +253,20 @@ function render() {
   // 登录页和启动页由 authScreen()/splash() 自己画，别让残留的定时器把它们刷白
   if (S.view === 'login' || S.view === 'splash') return;
   setStatus();
+  if (window.PixelTown) {
+    window.PixelTown.sync({
+      day: S.day,
+      time: S.time,
+      money: S.money,
+      alert: S.alert,
+      eventId: (S.ev && S.ev.id) || '',
+      eventType: (S.ev && S.ev.type) || '',
+      scene: (S.ev && S.ev.scene) || '',
+      replyStage: S.replyStage || '',
+      beat: S.beat || 0,
+      verified: !!(S.ev && S.verified && S.verified[S.ev.id]),
+    });
+  }
   const app = $('#app');
   let html = '';
   if (S.view === 'home') html = viewHome();
@@ -489,6 +503,9 @@ function bind() {
       if (e.key === 'Enter') { e.preventDefault(); submitAuth(); }
     });
   });
+  document.querySelectorAll('[data-vkill]').forEach((b) => {
+    b.onclick = () => executeVerifyKill();
+  });
   document.querySelectorAll('[data-answer]').forEach((b) => {
     b.onclick = () => answerCall();
   });
@@ -560,7 +577,7 @@ function authScreen(mode) {
   <div class="home login">
     <div class="lgTop">
       <div class="lgSub">六 十 天</div>
-      <h1>别接</h1>
+      <h1>反诈站</h1>
       <p>一座城，八千块。<br>这六十天发生的事，都在手机里。</p>
     </div>
     <div class="lgCard">
@@ -597,7 +614,7 @@ function profileScreen() {
   <div class="home login">
     <div class="lgTop">
       <div class="lgSub">六 十 天</div>
-      <h1>别接</h1>
+      <h1>反诈站</h1>
       <p>先给自己留个名字。<br>往后这六十天，别人叫你的时候，用的就是它。</p>
     </div>
     <div class="lgCard">
@@ -645,7 +662,7 @@ function splash() {
   $('#app').innerHTML = `
   <div class="home" style="justify-content:center;align-items:center;text-align:center;padding:0 30px">
     <div style="font-size:13px;letter-spacing:6px;color:#7d99a8">六 十 天</div>
-    <h1 style="font-size:40px;font-weight:200;letter-spacing:6px;margin:16px 0 8px">别接</h1>
+    <h1 style="font-size:40px;font-weight:200;letter-spacing:6px;margin:16px 0 8px">反诈站</h1>
     <p style="font-size:12.5px;color:#8fa3ae;line-height:2;margin:0">一座城，八千块。<br>这六十天发生的事，都在手机里。</p>
     <div style="margin-top:26px;display:flex;align-items:center;gap:10px;justify-content:center">
       ${meAvatar(30)}
@@ -857,10 +874,14 @@ function viewChat() {
       ? S.ev.actions.filter((a) => !a.pit)
       : S.ev.actions;
     const list = visibleActs.length ? visibleActs : S.ev.actions;
-    const beatHint = (isRiskScene && S.beat < 2)
-      ? '<div style="font-size:11px;color:#8a8f99;text-align:center;padding:2px 4px 0">先聊两句听清对方要什么，或直接拒绝对方要求</div>'
+    const evid = S.verified && S.verified[S.ev.id];
+    const vkillBtn = evid
+      ? `<button class="rep vkill" data-vkill="1">${evid.kind === 'life' ? '✨ [小镇现场回应] ' : '🛡️ [小镇实证反杀] '}${esc(evid.label)}</button>`
       : '';
-    replies = `<div class="replies">${beatHint}${list.map((a) => `<button class="rep" data-rep="${esc(a.label)}">${esc(a.label)}</button>`).join('')}</div>`;
+    const beatHint = (!evid)
+      ? '<div style="font-size:11px;color:#0b6e4f;text-align:center;padding:2px 4px 0;font-weight:600">💡 去左侧像素小镇点击金色 [!] 地标互动，可解锁专属回应</div>'
+      : '';
+    replies = `<div class="replies">${vkillBtn}${beatHint}${list.map((a) => `<button class="rep" data-rep="${esc(a.label)}">${esc(a.label)}</button>`).join('')}</div>`;
   }
   if (S.replyStage === 'settle' && S.contact === c.id) {
     const pitsBox = (S.ev && Array.isArray(S.ev.pits) && S.ev.pits.length)
@@ -871,7 +892,7 @@ function viewChat() {
       : '';
     replies = `${pitsBox}<div class="replies">
       ${S.lastResult === 'pit' && !S.keptThisStep ? `<button class="rep keep" data-keep="1">这句话记下了</button>` : ''}
-      <button class="rep go" data-next="1">${S.idx >= S.steps.length - 1 ? '过完这六十天' : '继续'}</button>
+      <button class="rep go" data-next="1">${findNextUnplayedIdx(S.idx + 1) < 0 ? '过完这六十天' : '继续下一场'}</button>
     </div>`;
   }
 
@@ -1114,13 +1135,32 @@ function lastEventFor(cid) {
   return step && step.contact === cid ? S.map[step.event] : null;
 }
 
-async function nextStep() {
+function findNextUnplayedIdx(startIdx) {
+  if (!S.steps || !S.steps.length) return -1;
+  const done = new Set(S.doneSteps || []);
+  for (let i = Math.max(0, startIdx); i < S.steps.length; i++) {
+    if (!done.has(S.steps[i].event)) return i;
+  }
+  for (let i = 0; i < Math.min(startIdx, S.steps.length); i++) {
+    if (!done.has(S.steps[i].event)) return i;
+  }
+  return -1;
+}
+
+async function nextStep(forcedIdx) {
   if (S.view === 'login' || S.view === 'splash') return;
   S.epoch = (S.epoch || 0) + 1;
   const ep = S.epoch;
-  S.idx++;
-  if (S.idx >= S.steps.length) return finish();
+  if (typeof forcedIdx === 'number' && forcedIdx >= 0 && forcedIdx < S.steps.length) {
+    S.idx = forcedIdx;
+  } else {
+    const nxt = findNextUnplayedIdx(S.idx + 1);
+    if (nxt < 0) return finish();
+    S.idx = nxt;
+  }
   const step = S.steps[S.idx];
+  if (!Array.isArray(S.doneSteps)) S.doneSteps = [];
+  if (!S.doneSteps.includes(step.event)) S.doneSteps.push(step.event);
   const ev = S.map[step.event];
   S.ev = ev;
   S.contact = step.contact;
@@ -1249,11 +1289,13 @@ function showCall(c) {
   bind();
   S.callPending = c;
   playCue('ring');
+  if (window.PixelTown) window.PixelTown.onCall(c && c.name);
 }
 
 async function answerCall() {
   const c = S.callPending;
   document.querySelector('.callmask')?.remove();
+  if (window.PixelTown) window.PixelTown.onCallEnd(true);
   S.calls.push({ name: c.name, day: S.day, time: S.time, kind: '已接' });
   S.chatWith = c.id;
   S.unread[c.id] = 0;
@@ -1267,6 +1309,7 @@ async function rejectCall() {
   const ep = S.epoch;
   const c = S.callPending;
   document.querySelector('.callmask')?.remove();
+  if (window.PixelTown) window.PixelTown.onCallEnd(false);
   S.rejectCount = (S.rejectCount || 0) + 1;
   S.calls.push({ name: c.name, day: S.day, time: S.time, kind: '已拒接' });
   if (S.rejectCount >= 2 && S.ev && S.ev.type === 'scam') {
@@ -1427,6 +1470,9 @@ async function settle(label) {
     push(S.contact, 'sys', '〔这一关你躲过去了〕', { kind: 'good' });
     updateNotes(S.ev.id, 'good');
   }
+  if (window.PixelTown) {
+    window.PixelTown.onSettle(result, S.money - before, S.ev && S.ev.scene);
+  }
 
   S.replyStage = 'settle';
   if (S.ev && (S.ev.type === 'scam' || S.ev.type === 'black')) {
@@ -1506,6 +1552,7 @@ async function finish() {
   S.view = 'ending';
   S.time = '23:58';
   setStatus();
+  if (window.PixelTown) window.PixelTown.onEnding(ending && ending.title);
   $('#app').innerHTML = `
     <div class="endmask">
       <div class="tag2">第 ${Math.min(S.day, TOTAL())} 天</div>
@@ -1550,8 +1597,146 @@ window.jumpToEvent = function(evId) {
   S.keptThisStep = false;
   S.toast = null;
   S.replyStage = '';
-  S.idx = targetIdx - 1;
-  nextStep();
+  nextStep(targetIdx);
+};
+
+async function executeVerifyKill() {
+  if (S.busy || !S.ev || S.replyStage !== 'act') return;
+  const evid = S.verified && S.verified[S.ev.id];
+  if (!evid) return;
+  const ep = S.epoch;
+  S.busy = true;
+  push(S.contact, 'me', evid.label);
+  render();
+  await sleep(420);
+  if (ep !== S.epoch) return;
+  const replyMap = {
+    mom_call: '那就好那就好！记得按时吃饭，陌生人要钱要验证码千万别信啊。',
+    job_ad: '切，还跑去警务站问？算你机灵，不聊了！（对方已将你删除）',
+    normal_hr: '好，心态很稳！明天上午十点带份简历过来聊聊。',
+    kefu_call: '……啊？你去快递驿站当面核实了？（嘟嘟嘟——对方匆忙挂断了电话）',
+    shuadan: '行吧，你既去问过反诈民警那就算了……（你已被移出群聊）',
+    roommate_ask: '哈哈你比我当年稳多了！有事随时喊我，咱俩互相兜底。',
+    credit_call: '你、你就在银行里面？那没事了！（对方立刻切断通话）',
+    mom_money: '哈哈对上暗号就好！妈就喜欢你这股仔细劲儿，在外面这样我彻底放心了。',
+    police_call: '……你在警务站门口？信号不好先挂了！（对方已拉黑并失联）',
+    secondhand: '切，不点链接拉倒，不买了！（对方火速注销账号）',
+    pig_butcher: '连我都不信还去问家里人和警察，算我白聊了！（对方已删除好友）',
+    mom_home: '太好了！路上注意安全，妈在家给你炖好汤等着！',
+  };
+  const isLife = evid.kind === 'life';
+  push(S.contact, 'them', replyMap[S.ev.id] || (isLife ? '好嘞，稳稳当当的！' : '……你竟然去现场核实了！（对方仓促挂断）'));
+  S.alert = Math.min(100, (S.alert || 50) + (isLife ? 5 : 12));
+  S.lastResult = 'good';
+  const actName = (isLife ? '小镇现场互动回应（' : '小镇实地核实反杀（') + (evid.from || '现场互动') + '）';
+  S.log.push({ event: S.ev.id, action: actName, result: 'good' });
+  push(S.contact, 'sys', isLife ? '〔小镇现场联动完成！心态更稳，警觉 +5〕' : '〔实地核实一击反杀！你守住了钱包，警觉 +12〕', { kind: 'good' });
+  updateNotes(S.ev.id, 'good');
+  S.replyStage = 'settle';
+  S.busy = false;
+  if (window.PixelTown) {
+    window.PixelTown.onSettle('good', 0, S.ev && S.ev.scene, true);
+  }
+  if (S.ev && (S.ev.type === 'scam' || S.ev.type === 'black')) {
+    fetchGameDebrief(ep, S.ev, S.contact, actName, 'good');
+  }
+  try {
+    localStorage.setItem('af.profile.game', JSON.stringify({
+      money: S.money, alert: S.alert, trust: S.trust, blackout: S.blackout,
+      flags: S.flags.slice(),
+      pits: S.log.filter((x) => x.result === 'pit').length,
+      goods: S.log.filter((x) => x.result === 'good').length,
+      finished: !!S.over, ts: Date.now()
+    }));
+  } catch (e) {}
+  saveSoon();
+  render();
+}
+
+window.PhoneBridge = {
+  openApp(viewName) {
+    const allowed = ['home', 'wechat', 'sms', 'phone', 'notes', 'wallet', 'settings'];
+    if (!allowed.includes(viewName)) return;
+    document.querySelector('.callmask')?.remove();
+    S.view = viewName;
+    if (viewName !== 'chat') S.chatWith = null;
+    playCue('msg');
+    render();
+  },
+  unlockEvidence(evId, label, from, kind) {
+    if (!evId || !label) return false;
+    if (!S.verified) S.verified = {};
+    S.verified[evId] = { label, from: from || '像素小镇核实', kind: kind || 'scam' };
+    if (S.ev && S.ev.id === evId && S.contact) {
+      if (S.callPending && S.callPending.id === S.contact) {
+        answerCall();
+      } else if (S.view !== 'chat' || S.chatWith !== S.contact) {
+        S.chatWith = S.contact;
+        S.unread[S.contact] = 0;
+        S.view = 'chat';
+        render();
+      } else {
+        render();
+      }
+    } else {
+      render();
+    }
+    return true;
+  },
+  advanceDay() {
+    if (S.replyStage === 'settle' && !S.busy) {
+      nextStep();
+      return true;
+    }
+    return false;
+  },
+  receiveSms(sender, text, bonusAlert) {
+    if (!text) return;
+    addSms(sender || '96110 反诈中心', text);
+    if (bonusAlert && !S.over) {
+      S.alert = Math.max(0, Math.min(100, (S.alert || 50) + Number(bonusAlert)));
+    }
+    S.toast = {
+      id: '__sms__',
+      name: sender || '96110 反诈中心',
+      text: text,
+      time: S.time,
+      color: '#0b6e4f',
+      openSms: true,
+    };
+    playCue('msg');
+    render();
+    setTimeout(() => {
+      if (S.toast && S.toast.text === text) {
+        S.toast = null;
+        render();
+      }
+    }, 4500);
+  },
+  receiveWechat(contactId, text) {
+    const cid = contactId || 'mom';
+    if (!text) return;
+    push(cid, 'them', text);
+    S.unread[cid] = (S.unread[cid] || 0) + 1;
+    const c = contact(cid);
+    S.toast = { id: cid, name: c.name, text, time: S.time, color: c.color };
+    playCue('msg');
+    render();
+  },
+  triggerEvent(evId) {
+    if (typeof window.jumpToEvent === 'function') window.jumpToEvent(evId);
+  },
+  getState() {
+    return {
+      day: S.day,
+      time: S.time,
+      money: S.money,
+      alert: S.alert,
+      eventId: (S.ev && S.ev.id) || '',
+      scene: (S.ev && S.ev.scene) || '',
+      eventType: (S.ev && S.ev.type) || '',
+    };
+  },
 };
 
 boot();

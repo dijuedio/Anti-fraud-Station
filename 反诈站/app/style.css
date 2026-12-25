@@ -23,16 +23,136 @@ body{
   padding:20px 12px;
   min-height:100vh;
 }
-.game-topbar{
-  width:390px;max-width:95vw;display:flex;align-items:center;justify-content:space-between;
-  gap:8px;margin:0 auto 8px;font-size:13px;
+.stage{
+  width:min(1080px, 96vw);
+  margin:0 auto;
 }
-.game-subnav{width:390px;max-width:95vw;margin:0 auto 12px}
+.game-topbar{
+  width:100%;max-width:1080px;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin:0 auto 8px;font-size:13px;flex-wrap:wrap;
+}
+.game-subnav{width:100%;max-width:1080px;margin:0 auto 14px}
+.game-arena{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  gap:22px;
+  align-items:start;
+}
+.town-panel{
+  background:#fffdf9;
+  border:1.5px solid rgba(20,19,17,.16);
+  border-top:4px solid #0b6e4f;
+  border-radius:20px;
+  padding:18px 20px 16px;
+  box-shadow:0 18px 46px -28px rgba(20,19,17,.32);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.town-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.town-k{
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  font-size:11px;font-weight:700;letter-spacing:.14em;color:#d92b2b;margin-bottom:4px;
+}
+.town-head h2{
+  margin:0 0 4px;font-size:20px;line-height:1.3;color:#141311;
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+}
+.town-desc{margin:0;font-size:12.5px;color:#5d584f;line-height:1.6;max-width:440px}
+.town-hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.th-pill{
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#f5f1e8;border:1px solid rgba(20,19,17,.15);color:#141311;
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+.th-pill.money{font-size:12px;letter-spacing:0;color:#0b6e4f;background:rgba(11,110,79,.08);border-color:rgba(11,110,79,.3)}
+.th-pill.alert{color:#b8650a;background:rgba(184,101,10,.09);border-color:rgba(184,101,10,.3)}
+.town-mission{
+  padding:8px 12px;border-radius:6px;
+  background:#fff8e6;border:2px solid #d9822b;
+  color:#7a440d;font-size:12.5px;font-weight:700;line-height:1.5;
+  display:flex;align-items:center;gap:8px;
+}
+.town-mission.ready{
+  background:#eafaf3;border-color:#0b6e4f;color:#08553d;
+}
+.town-mission.idle{
+  background:#f5f1e8;border-color:rgba(20,19,17,.16);color:#5d584f;font-weight:600;
+}
+.town-stage-wrap{
+  position:relative;
+  border-radius:6px;
+  overflow:hidden;
+  border:3px solid #2b241d;
+  box-shadow:4px 4px 0 rgba(43,36,29,.22);
+  background:#bcc79b;
+  cursor:crosshair;
+}
+#pixelTownCanvas{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:640 / 430;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.town-scene-tag{
+  position:absolute;left:10px;top:10px;
+  padding:3px 9px;border-radius:3px;
+  background:#2b241d;color:#fffdf9;border:2px solid #fffdf9;
+  font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  pointer-events:none;
+}
+.pt-dialog{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:8;
+  display:none;flex-direction:column;gap:8px;
+  padding:11px 13px;
+  background:#fffdf5;
+  border:3px solid #2b241d;
+  box-shadow:0 0 0 2px #fffdf5, 4px 4px 0 rgba(43,36,29,.45);
+  color:#141311;
+}
+.pt-dialog.on{display:flex}
+.pt-dlg-hd{
+  font-size:13px;font-weight:800;color:#0b6e4f;
+  display:flex;align-items:center;gap:6px;
+}
+.pt-dlg-tx{font-size:12.5px;line-height:1.55;color:#2b241d}
+.pt-dlg-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pt-act{
+  cursor:pointer;padding:5px 10px;font-size:12px;font-weight:700;
+  border:2px solid #2b241d;border-radius:3px;
+  background:#f5f1e8;color:#141311;
+  box-shadow:2px 2px 0 #2b241d;
+  transition:transform .08s;
+}
+.pt-act:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #2b241d}
+.pt-act:active{transform:translate(1px,1px);box-shadow:none}
+.pt-act.pri{background:#0b6e4f;color:#fffdf9}
+.pt-act.warn{background:#d92b2b;color:#fffdf9}
+.pt-act.close{margin-left:auto;background:#fffdf9;color:#5d584f}
+.town-foot{
+  display:flex;flex-direction:column;gap:5px;
+  padding-top:4px;border-top:1px dashed rgba(20,19,17,.14);
+}
+.town-log{font-size:13px;font-weight:600;color:#141311;line-height:1.55}
+.town-hint{font-size:11.5px;color:#817a6e}
+.phone-col{display:flex;justify-content:center}
+@media (max-width:960px){
+  .game-arena{grid-template-columns:1fr;gap:16px}
+  .town-panel{padding:14px}
+}
 .game-topbar .backlink{color:#141311;font-weight:700;text-decoration:none;white-space:nowrap}
 .game-topbar .jumpsel{
-  flex:1;min-width:0;padding:6px 10px;border-radius:10px;
+  flex:1;min-width:210px;max-width:340px;padding:6px 10px;border-radius:10px;
   background:#fffdf9;color:#141311;border:1.5px solid rgba(20,19,17,.18);
-  font:12.5px/1.4 inherit;cursor:pointer;
+  font:12.5px/1.4 inherit;cursor:pointer;white-space:nowrap;
 }
 body.elder-mode .game-topbar .jumpsel{background:#ffffff;color:#11151c;border-color:rgba(0,0,0,.25)}
 body.elder-mode .game-topbar .backlink{color:#0b6e4f}
@@ -121,7 +241,7 @@ body.elder-mode .game-topbar .backlink{color:#0b6e4f}
 .screen.dark .barhint{color:rgba(255,255,255,.52)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .foot{
-  width:390px;margin-top:16px;text-align:center;
+  width:100%;margin-top:16px;text-align:center;
   font-size:11px;color:#6a6a6a;line-height:1.7;
 }
 
@@ -285,6 +405,12 @@ body.elder-mode .game-topbar .backlink{color:#0b6e4f}
 }
 .rep:hover{border-color:var(--green);color:#069c4c}
 .rep.go{background:var(--green);color:#fff;border-color:var(--green);text-align:center}
+.rep.vkill{
+  background:linear-gradient(135deg,#0b6e4f,#138f67);
+  color:#fffdf5;border-color:#064a34;font-weight:700;
+  box-shadow:0 4px 12px -4px rgba(11,110,79,.55);
+}
+.rep.vkill:hover{filter:brightness(1.08);color:#fffdf5;border-color:#064a34}
 .rep.keep{background:#fff6e8;border-color:#eec98a;color:#8a6420;text-align:center}
 .inputbar{
   flex:none;height:52px;display:flex;align-items:center;gap:9px;padding:0 10px;
@@ -381,7 +507,6 @@ body.elder-mode .game-topbar .backlink{color:#0b6e4f}
   body{padding:10px 12px}
   .phone{width:348px;height:min(740px,calc(100vh - 118px));min-height:600px;border-radius:46px;padding:10px}
   .screen{border-radius:38px}
-  .foot, .game-topbar, .game-subnav{width:348px}
   .homeClock{font-size:50px}
   .homeWidget{margin-top:10px;padding:9px 12px}
   .grid{gap:12px 6px;margin-top:12px}

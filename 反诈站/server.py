@@ -2363,8 +2363,14 @@ def verify_key(key, url=None, model=None, timeout=15):
         return False, "连不上接口，请检查地址与网络"
 
 
+_REQ_BYOK = threading.local()
+
+
 def llm_settings_info(user):
     """返回 (key, url, model, quota_kind)。quota_kind in ('none', 'user_public', 'guest_public')。"""
+    byok = getattr(_REQ_BYOK, "val", None)
+    if byok and byok[0]:
+        return byok[0], byok[1], byok[2], "none"
     if user is not None:
         cols = user.keys()
         enc = user["api_key_enc"] if "api_key_enc" in cols else ""
@@ -2884,6 +2890,8 @@ class Handler(BaseHTTPRequestHandler):
         return row
 
     def _has_own_or_admin_key(self, user):
+        if getattr(_REQ_BYOK, "val", None):
+            return True
         if user is None:
             return False
         if (user["role"] or "user") == "admin":
@@ -2993,7 +3001,22 @@ class Handler(BaseHTTPRequestHandler):
         with open(full, "rb") as f:
             self._send(200, f.read(), MIME.get(ext, "application/octet-stream"), head_only=head_only)
 
+    def _extract_byok(self):
+        raw_key = (self.headers.get("X-AF-Api-Key") or "").strip()
+        if not raw_key or len(raw_key) > 256:
+            return None
+        raw_base = (self.headers.get("X-AF-Api-Base") or "").strip()
+        raw_model = (self.headers.get("X-AF-Api-Model") or "").strip()[:80]
+        if raw_base:
+            norm_base = normalize_api_base(raw_base)
+            ok, _ = _validate_api_base(norm_base)
+            url = norm_base if ok else DEFAULT_BASE
+        else:
+            url = DEFAULT_BASE
+        return (raw_key, url, raw_model or MODEL)
+
     def do_POST(self):
+        _REQ_BYOK.val = self._extract_byok()
         try:
             self._handle_post()
         except Exception as e:
@@ -3002,6 +3025,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": "服务开小差了，请稍后再试"}, 500)
             except Exception:
                 pass
+        finally:
+            _REQ_BYOK.val = None
 
     def _handle_post(self):
         try:
@@ -3018,6 +3043,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad json"}, 400)
 
         path = self.path.split("?")[0]
+
+        if path == "/api/key/test":
+            ip = self._client_ip()
+            if not ai_lab_quota_take(ip):
+                return self._json({"error": "测试过于频繁，请稍后再试"}, 429)
+            k = _as_str(payload.get("api_key"), "", max_len=256)
+            b = _as_str(payload.get("api_base"), "", max_len=256)
+            m = _as_str(payload.get("api_model"), "", max_len=80)
+            if not k:
+                return self._json({"error": "请先输入 API Key"}, 400)
+            norm_b = normalize_api_base(b) if b else DEFAULT_BASE
+            ok_u, err_u = _validate_api_base(norm_b)
+            if not ok_u:
+                return self._json({"ok": False, "error": err_u}, 400)
+            ok_k, msg_k = verify_key(k, norm_b, m or MODEL, timeout=15)
+            return self._json({"ok": ok_k, "message": "连接成功，AI 已就绪" if ok_k else msg_k})
 
         if path == "/api/scan":
             user, auth_err, auth_msg = self._resolve_auth()

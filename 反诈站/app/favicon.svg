@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0d1117"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#2ee6a8" stroke-opacity=".28" stroke-width="1.5"/>
-  <path d="M32 11L15 18.5V31c0 10.6 7.2 20.4 17 23.5 9.8-3.1 17-12.9 17-23.5V18.5L32 11z" fill="#091512" stroke="#2ee6a8" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M22.5 34.5c2.7-2.2 6-3.4 9.5-3.4s6.8 1.2 9.5 3.4l2.1-2.2c.4-.4.4-1 0-1.4-3.3-3-7.4-4.7-11.6-4.7s-8.3 1.7-11.6 4.7c-.4.4-.4 1 0 1.4l2.1 2.2z" fill="#ff4d4d"/>
-  <path d="M23 23l18 18" stroke="#ff4d4d" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 温润宣纸浅色徽章底（深/浅标签页均清晰） -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#fffdf9" stroke="#141311" stroke-opacity=".16" stroke-width="2"/>
+  <!-- 棱面护盾青绿主体（呼应首页杂志插画主视觉） -->
+  <path d="M32 10L14 17.5V31c0 11.4 7.7 21.5 18 24.5 10.3-3 18-13.1 18-24.5V17.5L32 10z" fill="#0b6e4f"/>
+  <path d="M32 10v45.5c10.3-3 18-13.1 18-24.5V17.5L32 10z" fill="#08553d"/>
+  <path d="M32 10L14 17.5V31c0 11.4 7.7 21.5 18 24.5 10.3-3 18-13.1 18-24.5V17.5L32 10z" stroke="#063e2c" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- 盾内白色守护对勾 -->
+  <path d="M23.5 32.5l5.8 5.8 11.7-12.3" stroke="#fffdf9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 右上角警报红拦截角标（象征阻断诈骗信号） -->
+  <circle cx="49" cy="15" r="7.5" fill="#d92b2b" stroke="#fffdf9" stroke-width="2.4"/>
+  <path d="M46.2 15h5.6" stroke="#fffdf9" stroke-width="2.4" stroke-linecap="round"/>
 </svg>

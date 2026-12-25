@@ -1,4 +1,4 @@
-"""将《别接》反诈站打包为单文件离线体验版（反诈站-单文件体验版.html）。
+"""将《反诈站》打包为单文件离线体验版（反诈站-单文件体验版.html）。
 
 直接从 server.py 提取权威规则（TEN_RULES / _AI_QUIZ_BANK / ENDINGS / REVERSE_ROUNDS），
 保证单文件版与服务端版接口契约、字段名、规则编号完全一致。
@@ -49,6 +49,8 @@ def main():
         "common.css": read_text("app/common.css"),
         "style.css": read_text("app/style.css"),
         "app.js": read_text("app/app.js"),
+        "pixel-town.js": read_text("app/pixel-town.js"),
+        "apikey-ui.js": read_text("app/apikey-ui.js"),
         "favicon.svg": read_data_uri("app/favicon.svg", "image/svg+xml"),
         "hero-signal.jpg": read_data_uri("app/assets/hero-signal.jpg", "image/jpeg"),
         "editorial-mask.jpg": read_data_uri("app/assets/editorial-mask.jpg", "image/jpeg"),
@@ -902,8 +904,10 @@ def main():
     let html = B.pages[route] || B.pages['/'];
     html = html.replace(/<link[^>]+href="\/static\/common\.css(?:\?[^"]*)?"[^>]*>/gi, () => `<style>${B.assets['common.css']}</style>`);
     html = html.replace(/<link[^>]+href="\/static\/style\.css(?:\?[^"]*)?"[^>]*>/gi, () => `<style>${B.assets['style.css']}</style>`);
-    html = html.replace(/href="\/static\/favicon\.svg"/gi, () => `href="${B.assets['favicon.svg']}"`);
+    html = html.replace(/href="\/static\/favicon\.svg(?:\?[^"]*)?"/gi, () => `href="${B.assets['favicon.svg']}"`);
     html = html.replace(/<script[^>]+src="\/static\/app\.js(?:\?[^"]*)?"[^>]*><\/script>/gi, () => `<script>${B.assets['app.js'].replace(/<\/script>/gi, '<\\/script>')}<\/script>`);
+    html = html.replace(/<script[^>]+src="\/static\/pixel-town\.js(?:\?[^"]*)?"[^>]*><\/script>/gi, () => `<script>${B.assets['pixel-town.js'].replace(/<\/script>/gi, '<\\/script>')}<\/script>`);
+    html = html.replace(/<script[^>]+src="\/static\/apikey-ui\.js(?:\?[^"]*)?"[^>]*><\/script>/gi, () => `<script>${B.assets['apikey-ui.js'].replace(/<\/script>/gi, '<\\/script>')}<\/script>`);
     html = html.replace(/\s+loading="lazy"/gi, '');
     for (const [name, uri] of Object.entries(B.assets)) {
       if (name.endsWith('.jpg')) {
@@ -950,7 +954,7 @@ document.addEventListener('click', function(e) {
     const oldFrame = document.getElementById('stage');
     const frame = document.createElement('iframe');
     frame.id = 'stage';
-    frame.setAttribute('title', '别接 · 反诈第一课');
+    frame.setAttribute('title', '反诈站 · 反诈第一课');
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f1e8;';
     if (oldFrame) oldFrame.replaceWith(frame);
     else document.body.appendChild(frame);
@@ -988,12 +992,12 @@ document.addEventListener('click', function(e) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>别接 · 反诈第一课（单文件离线体验版）</title>
+<title>反诈站 · 反诈第一课（单文件离线体验版）</title>
 <link rel="icon" type="image/svg+xml" href="{assets['favicon.svg']}">
 <style>html,body{{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#f5f1e8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}}</style>
 </head>
 <body>
-<noscript><div style="max-width:520px;margin:80px auto;padding:24px;background:#fffdf9;border:1px solid #d9d1c2;border-radius:12px;color:#141311;line-height:1.7"><strong>请启用 JavaScript</strong><p>《别接》反诈站单文件离线版依赖浏览器内置脚本运行交互与本地规则引擎，请在现代浏览器中启用 JavaScript 后重新打开。</p></div></noscript>
+<noscript><div style="max-width:520px;margin:80px auto;padding:24px;background:#fffdf9;border:1px solid #d9d1c2;border-radius:12px;color:#141311;line-height:1.7"><strong>请启用 JavaScript</strong><p>反诈站单文件离线版依赖浏览器内置脚本运行交互与本地规则引擎，请在现代浏览器中启用 JavaScript 后重新打开。</p></div></noscript>
 <script>window.__BUNDLE__ = {js_json(bundle)};</script>
 <script>{runtime_js}</script>
 </body>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>别接 · 反诈第一课</title>
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<title>反诈站 · 反诈第一课</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261225light">
 <link rel="stylesheet" href="/static/common.css">
 <style>
   :root{
@@ -34,7 +34,7 @@
   }
   header.solid{background:rgba(8,9,11,.94);border-bottom-color:var(--line)}
   .logo{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.02em;text-decoration:none}
-  .logo-svg{width:22px;height:22px;flex:none;display:block}
+  .logo-svg{width:26px;height:26px;flex:none;display:block}
   .art-banner{
     margin:0 0 28px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
     background:var(--bg2);position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;
@@ -900,11 +900,14 @@
 <header id="hdr">
   <a class="logo" href="#top">
     <svg class="logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="#0d1117"/>
-      <path d="M32 11L15 18.5V31c0 10.6 7.2 20.4 17 23.5 9.8-3.1 17-12.9 17-23.5V18.5L32 11z" fill="#091512" stroke="#2ee6a8" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M23 23l18 18" stroke="#ff4d4d" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="#fffdf9" stroke="#141311" stroke-opacity=".16" stroke-width="2"/>
+      <path d="M32 10L14 17.5V31c0 11.4 7.7 21.5 18 24.5 10.3-3 18-13.1 18-24.5V17.5L32 10z" fill="#0b6e4f"/>
+      <path d="M32 10v45.5c10.3-3 18-13.1 18-24.5V17.5L32 10z" fill="#08553d"/>
+      <path d="M23.5 32.5l5.8 5.8 11.7-12.3" stroke="#fffdf9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="49" cy="15" r="7.5" fill="#d92b2b" stroke="#fffdf9" stroke-width="2.4"/>
+      <path d="M46.2 15h5.6" stroke="#fffdf9" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
-    <span>别接</span>
+    <span>反诈站</span>
   </a>
   <nav>
     <a href="#try">五个入口</a>
@@ -927,7 +930,7 @@
 <section class="hero" id="top" style="border-top:none">
   <div class="wrap">
     <div class="masthead">
-      <span>ISSUE 2026 // <b>别接</b> · 互动反诈特稿</span>
+      <span>ISSUE 2026 // <b>反诈站</b> · 互动反诈特稿</span>
       <span>AI ANTI-FRAUD LAB · 全国预警专线 <b>96110</b></span>
     </div>
   </div>
@@ -1122,11 +1125,11 @@
       <a class="mod" href="/game">
         <div class="mod-head">
           <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
-          <span class="mod-tag">AI 对话 · 复盘教练</span>
+          <span class="mod-tag">AI 小镇像素剧场 · 复盘教练</span>
         </div>
-        <div class="mn">0 3 // 60-DAY SIM</div>
+        <div class="mn">0 3 // PIXEL TOWN SIM</div>
         <b>演一次</b>
-        <p>用一台手机，过完一个普通人的六十天。支持选关直达高发骗局，每场结算由 AI 教练逐轮复盘。</p>
+        <p>受今年 AI 小镇启发打造的 2D 像素社区 × 拟真手机双屏联动剧场：自由漫步互动，实时演绎六十天高发骗局，每场结算由 AI 教练逐轮复盘。</p>
         <span class="go">进去看看 →</span>
       </a>
       <a class="mod" href="/script">
@@ -1329,7 +1332,7 @@
 
 <footer>
   <div class="wrap">
-    <b>别接 · 反诈第一课</b><br>
+    <b>反诈站 · 反诈第一课</b><br>
     页面中的人物、号码、通话内容均为虚构，用于演示常见诈骗话术。<br>
     数据来源：公安部 2026 年 1 月新闻发布会、新华社 2026 年 6 月报道、公安部刑侦局与国家反诈中心《2025 版防范电信网络诈骗宣传手册》。<br>
     真遇到事：拨打 110 或 96110，使用国家反诈中心 App。
@@ -1831,7 +1834,7 @@ function beep() {
   function copyShareText(){
     var no = safeLSGet('af.badge') || '000000';
     var origin = (location.origin && location.origin !== 'null' && !location.protocol.startsWith('file')) ? ('：' + location.origin) : '';
-    var msg = '我在《别接》反诈第一课拿到了反诈结业凭证 No.' + no + '！记住十个凡是，遇事先核实、不转钱、不报验证码' + origin;
+    var msg = '我在「反诈站」拿到了反诈结业凭证 No.' + no + '！记住十个凡是，遇事先核实、不转钱、不报验证码' + origin;
     function doneCopy(){
       go.textContent = '已复制分享文案，发给家里人看看 ✓';
       setTimeout(function(){ if (b.classList.contains('claimed')) go.textContent = '分享给家里人看看 →'; }, 2400);
@@ -2139,7 +2142,7 @@ function beep() {
     ctx.fill();
     ctx.fillStyle = '#2ee6a8';
     ctx.font = 'bold 21px ' + FONT;
-    ctx.fillText('别接 · 家庭防骗暗号卡', 86, 92);
+    ctx.fillText('反诈站 · 家庭防骗暗号卡', 86, 92);
 
     const titleText = '写给：' + (toEl.value || '家里人');
     let titleSize = 42;
@@ -2558,5 +2561,6 @@ function beep() {
   syncAtlasCollapse();
 })();
 </script>
+<script src="/static/apikey-ui.js"></script>
 </body>
 </html>
