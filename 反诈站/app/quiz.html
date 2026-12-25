@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>认一认 · 别接</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/common.css">
 <style>
-  :root{--bg:#08090b;--bg2:#0d0f13;--line:rgba(255,255,255,.075);--ink:#f5f6f8;--dim:#8a8f99;--dim2:#5f646d;--green:#2ee6a8;--red:#ff4d4d;--amber:#f5a524}
+  :root{--bg:#f5f1e8;--bg2:#fffdf9;--line:rgba(20,19,17,.14);--ink:#141311;--dim:#5d584f;--dim2:#817a6e;--green:#0b6e4f;--red:#d92b2b;--amber:#b8650a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
   .wrap{max-width:760px;margin:0 auto;padding:0 22px}
@@ -16,14 +18,62 @@
   .prog{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
   .prog b{color:var(--ink)}
 
-  main{padding:34px 0 90px}
-  h1{font-size:26px;margin:0 0 10px;letter-spacing:-.01em}
-  .sub{color:var(--dim);font-size:14.5px;margin:0 0 26px}
-
-  /* 消息卡 */
-  .msg{
-    background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;
+  main{padding:26px 0 90px}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .mbtn{
+    all:unset;cursor:pointer;font-size:12.5px;padding:6px 13px;border-radius:999px;
+    border:1px solid var(--line);color:var(--dim);background:var(--bg2);transition:.15s;
   }
+  .mbtn:hover{border-color:rgba(255,255,255,.2);color:var(--ink)}
+  .mbtn.on{border-color:rgba(46,230,168,.55);color:var(--green);background:rgba(46,230,168,.08)}
+  .mbtn.rush{margin-left:auto;border-color:rgba(245,165,36,.4);color:var(--amber)}
+  .mbtn.rush.on{border-color:rgba(255,77,77,.7);background:rgba(255,77,77,.14);color:#ff8b84;font-weight:600}
+
+  .rushbar{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:#131012;border:1px solid rgba(255,77,77,.35)}
+  .rush-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .rush-track{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .rush-fill{height:100%;width:100%;border-radius:999px;background:var(--green);transition:width .1s linear,background .2s}
+  .rush-nudge{margin-top:8px;font-size:12.5px;color:#ffb4ae;min-height:18px;font-weight:600}
+  @keyframes pulseRed{0%,100%{opacity:1}50%{opacity:.55}}
+  .rush-fill.crit{animation:pulseRed .5s infinite}
+
+  .bait-toast{
+    margin-top:24px;padding:18px 20px;border-radius:16px;text-align:left;
+    background:linear-gradient(135deg,#2a1c07,#181106);border:1px solid rgba(245,165,36,.65);
+    box-shadow:0 12px 36px rgba(245,165,36,.18);animation:rise .45s both;
+  }
+  .bait-toast .bt-tag{font-size:11.5px;letter-spacing:.12em;color:#ffd073;margin-bottom:6px;font-weight:600}
+  .bait-toast .bt-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:12px;line-height:1.5}
+  .bait-toast .bt-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .bait-take{all:unset;cursor:pointer;padding:10px 18px;border-radius:10px;background:#f5a524;color:#1b1002;font-weight:700;font-size:13.5px}
+  .bait-reject{all:unset;cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);color:#cfd3da;font-size:13px}
+  .bait-caught{
+    margin-top:24px;padding:22px;border-radius:16px;text-align:left;
+    background:linear-gradient(145deg,#2a0808,#140505);border:1px solid rgba(255,77,77,.7);
+    animation:shake .45s both;
+  }
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .bait-caught h3{margin:0 0 8px;font-size:22px;color:#ff6b6b}
+  .bait-caught p{margin:0 0 12px;font-size:14px;color:#f5d5d3;line-height:1.75}
+  .bait-hooks{display:flex;gap:8px;flex-wrap:wrap}
+  .bait-hooks span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,77,77,.18);border:1px solid rgba(255,77,77,.45);color:#ffb4ae}
+  .bait-safe{
+    margin-top:24px;padding:22px;border-radius:16px;text-align:left;
+    background:linear-gradient(145deg,#07231a,#06140e);border:1px solid rgba(46,230,168,.55);
+    animation:rise .35s both;
+  }
+  .bait-safe h3{margin:0 0 8px;font-size:20px;color:var(--green)}
+  .bait-safe p{margin:0;font-size:14px;color:#cdeee0;line-height:1.75}
+
+  h1{font-size:26px;margin:0 0 10px;letter-spacing:-.01em}
+  .sub{color:var(--dim);font-size:14.5px;margin:0 0 22px}
+
+  .msg{
+    background:linear-gradient(165deg,rgba(18,24,33,.86),rgba(11,14,20,.92));
+    border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px;margin-bottom:18px;
+    box-shadow:0 18px 46px -30px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  body.elder-mode .msg{background:#fff;border-color:rgba(0,0,0,.15);box-shadow:none}
   .msg .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .avatar{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#04120c;background:var(--green)}
   .avatar.gray{background:#2a2f38;color:#9aa0aa}
@@ -31,8 +81,19 @@
   .who{font-size:14px;font-weight:600}
   .from{font-size:12px;color:var(--dim2)}
   .body{font-size:15.5px;line-height:1.75;color:#e6e8ec;word-break:break-word}
-  .body a{color:var(--green);text-decoration:underline}
-  .body .hi{color:var(--amber)}
+
+  /* 拟真视觉破绽卡片 */
+  .uibox{margin-top:14px;padding:12px 14px;border-radius:12px;background:#131720;border:1px solid rgba(255,255,255,.1)}
+  .uibox-t{font-size:11px;letter-spacing:.12em;color:var(--dim2);margin-bottom:8px}
+  .linkcmp{display:flex;flex-direction:column;gap:6px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  .linkcmp .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);flex-wrap:wrap}
+  .linkcmp .bad{color:#ff8b84;overflow-wrap:anywhere;font-size:12px}
+  .linkcmp .good{color:var(--green);overflow-wrap:anywhere;font-size:12px}
+  .permgrid{display:flex;flex-wrap:wrap;gap:7px}
+  .perm{font-size:12px;padding:5px 10px;border-radius:8px;background:rgba(255,77,77,.14);border:1px solid rgba(255,77,77,.35);color:#ffc5c0}
+  .vframe{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#0a0c10;border:1px dashed rgba(245,165,36,.4)}
+  .vdot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);flex:none}
+  .vtxt{font-size:12.5px;color:#d6d9de;line-height:1.5}
 
   .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
   @media (max-width:560px){.opts{grid-template-columns:1fr 1fr}}
@@ -59,15 +120,23 @@
   .verdict .right-way{font-size:14px;color:#e6e8ec;background:rgba(0,0,0,.25);padding:11px 14px;border-radius:10px}
   .verdict .right-way b{color:var(--green);font-weight:600}
 
-  .next{all:unset;cursor:pointer;display:block;width:100%;text-align:center;padding:15px;border-radius:13px;background:var(--green);color:#04120c;font-weight:600;font-size:15px;margin-top:6px}
+  .next{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;padding:15px;border-radius:13px;background:var(--green);color:#04120c;font-weight:600;font-size:15px;margin-top:6px}
   .next:hover{filter:brightness(1.05)}
 
-  /* 结果 */
-  .result{text-align:center;padding:40px 0}
+  .result{text-align:center;padding:28px 0}
   .result .score{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1}
   .result .score i{font-style:normal;font-size:22px;color:var(--dim);margin-left:4px}
   .result .lvl{font-size:17px;margin:14px 0 8px}
-  .result .desc{color:var(--dim);font-size:14.5px;max-width:26em;margin:0 auto 30px}
+  .result .desc{color:var(--dim);font-size:14.5px;max-width:28em;margin:0 auto 24px}
+
+  .dimbox{text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 auto 26px;max-width:520px}
+  .dimbox h3{margin:0 0 12px;font-size:13px;color:var(--dim2);font-weight:500;letter-spacing:.08em}
+  .dimrow{margin-bottom:10px}
+  .dimrow:last-child{margin-bottom:0}
+  .dimtop{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .dimtrack{height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+  .dimfill{height:100%;border-radius:999px;background:var(--green)}
+
   .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .btn{all:unset;cursor:pointer;padding:13px 24px;border-radius:12px;font-size:14.5px;text-align:center}
   .btn.p{background:var(--green);color:#04120c;font-weight:600}
@@ -75,23 +144,137 @@
   .btn.g:hover{background:rgba(255,255,255,.05)}
 
   .hint{color:var(--dim2);font-size:12.5px;text-align:center;margin-top:26px}
+  .mbtn.ai-mode{border-color:rgba(46,230,168,.42);color:var(--green)}
+  .mbtn.ai-mode.on{background:rgba(46,230,168,.16);border-color:var(--green);font-weight:600}
+  .ai-lab{
+    margin:0 0 22px;padding:16px 18px;border-radius:16px;
+    background:var(--bg2);border:1px solid rgba(46,230,168,.3);
+  }
+  .ai-lab[hidden]{display:none}
+  .ai-lab-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .ai-lab-head b{font-size:14.5px;color:var(--green)}
+  .ai-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .ai-chip{
+    all:unset;cursor:pointer;font-size:12px;padding:4px 11px;border-radius:999px;
+    border:1px solid var(--line);color:#cfd3da;background:rgba(255,255,255,.03);transition:.15s;
+  }
+  .ai-chip:hover{border-color:rgba(46,230,168,.5);color:var(--green)}
+  .ai-lab-bar{display:flex;gap:8px;flex-wrap:wrap}
+  .ai-lab-bar input{
+    flex:1;min-width:200px;padding:10px 13px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font:14px/1.4 inherit;
+  }
+  .ai-lab-bar input:focus{outline:none;border-color:rgba(46,230,168,.5)}
+  .ai-lab-msg{margin-top:8px;font-size:12.5px;color:var(--dim);min-height:18px}
+  body.elder-mode .ai-lab-head b{color:#0a7d56}
+  body.elder-mode .ai-chip{background:#fff;color:#1f2733;border-color:rgba(0,0,0,.15)}
+  body.elder-mode .ai-lab-bar input{background:#fff;color:#11151c;border-color:rgba(0,0,0,.18)}
+  /* 杂志特稿浅色画报风精修 */
+  header{background:rgba(245,241,232,.92)!important;border-bottom:1.5px solid rgba(20,19,17,.14)!important}
+  h1{font-family:var(--font-serif);color:var(--ink)}
+  .mbtn,.opt,.btn.g,.ai-chip{background:#fffdf9;border:1.5px solid rgba(20,19,17,.16);color:var(--ink)}
+  .mbtn.on{background:var(--ink);border-color:var(--ink);color:#fffdf9}
+  .mbtn.ai-mode{border-color:rgba(11,110,79,.45);color:var(--green)}
+  .mbtn.ai-mode.on{background:var(--green);border-color:var(--green);color:#fffdf9}
+  .mbtn.rush{border-color:rgba(217,43,43,.45);color:var(--red)}
+  .mbtn.rush.on{background:var(--red);border-color:var(--red);color:#fffdf9}
+  .msg,.ai-lab,.dimbox{background:#fffdf9;border:1.5px solid rgba(20,19,17,.16);box-shadow:0 12px 28px -22px rgba(20,19,17,.35)}
+  .body,.verdict ul,.verdict .right-way{color:#262420}
+  .avatar{color:#fffdf9}
+  .avatar.gray{background:#e7e1d4;color:#3c3a35}
+  .avatar.red{background:#fee2e2;color:#b91c1c}
+  .opt:hover{background:#f5f1e8;border-color:var(--ink)}
+  .opt.right{background:#ecfdf5;border-color:var(--green);color:#065f46;font-weight:700}
+  .opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;font-weight:700}
+  .verdict.good{background:#f0faf5;border-color:rgba(11,110,79,.38)}
+  .verdict.bad{background:#fff5f5;border-color:rgba(217,43,43,.38)}
+  .verdict.bad .tag{color:var(--red)}
+  .verdict .right-way{background:rgba(11,110,79,.08);color:var(--ink)}
+  .next,.btn.p{background:var(--ink);color:#fffdf9}
+  .uibox{background:#f7f3ea;border-color:rgba(20,19,17,.14)}
+  .linkcmp .row{background:#fffdf9;color:var(--ink)}
+  .linkcmp .bad{color:var(--red)}
+  .perm{background:#fff1f1;border-color:rgba(217,43,43,.35);color:#991b1b}
+  .vframe{background:#fffaf0;border-color:rgba(184,101,10,.45)}
+  .vtxt{color:#3c2a10}
+  .rushbar{background:#fff4f4;border-color:rgba(217,43,43,.4)}
+  .rush-track,.dimtrack{background:rgba(20,19,17,.1)}
+  .rush-nudge{color:var(--red)}
+  .ai-lab-bar input{background:#faf7f0;border-color:rgba(20,19,17,.18);color:var(--ink)}
+  .bait-toast{background:linear-gradient(135deg,#fff8e7,#fdecc8);border-color:rgba(184,101,10,.6);box-shadow:0 12px 30px -18px rgba(184,101,10,.4)}
+  .bait-toast .bt-tag{color:#9a5206}
+  .bait-toast .bt-title{color:#2a1704}
+  .bait-reject{border-color:rgba(20,19,17,.22);color:#3c3a35;background:#fffdf9}
+  .bait-caught{background:#fff2f2;border-color:var(--red)}
+  .bait-caught h3{color:var(--red)}
+  .bait-caught p{color:#4f1414}
+  .bait-hooks span{background:#fee2e2;color:#991b1b;border-color:rgba(217,43,43,.35)}
+  .bait-safe{background:#eef9f4;border-color:var(--green)}
+  .bait-safe p{color:#0c4533}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="back" href="/">← 返回</a>
-    <div class="prog" id="prog"></div>
+    <a class="back" href="/">← 首页</a>
+    <nav class="subnav" aria-label="模块切换">
+      <a href="/scan">扫一条</a>
+      <a href="/quiz" class="cur">认一认</a>
+      <a href="/game">演一次</a>
+      <a href="/script">话术解剖</a>
+      <a href="/reverse">骗一次</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="prog" id="prog"></div>
+      <button class="elder-btn" id="elderBtn" type="button">大字版</button>
+    </div>
   </div>
 </header>
 
-<main class="wrap" id="main"></main>
+<main class="wrap">
+  <div class="lab-hero" style="margin-bottom:18px;padding:16px 20px">
+    <div class="lab-hero-top" style="margin-bottom:6px">
+      <div class="dossier-k" style="margin:0">THREAT DRILL // 02</div>
+      <span class="ai-live-pill"><i></i>18 类真实高发案例 · 支持 AI 定制出题</span>
+    </div>
+    <p class="sub" style="font-size:13.5px">在 15 秒高压倒计时里练出肌肉记忆，或点下方「AI 定制出题」生成你最关心的防骗考题。</p>
+  </div>
+  <div class="modes" id="modes">
+    <button class="mbtn on" data-mode="random">随机 10 题</button>
+    <button class="mbtn" data-mode="student">学生防坑 (6题)</button>
+    <button class="mbtn" data-mode="work">职场防坑 (6题)</button>
+    <button class="mbtn" data-mode="family">帮爸妈测 (6题)</button>
+    <button class="mbtn ai-mode" data-mode="ai" id="aiModeBtn" type="button">AI 定制出题</button>
+    <button class="mbtn rush" id="rushBtn" type="button">15 秒高压模式：关</button>
+  </div>
+  <div class="ai-lab" id="aiQuizLab" hidden>
+    <div class="ai-lab-head">
+      <b>AI 定制情景出题实验室</b>
+      <span class="ai-badge" id="aiQuizBadge">输入场景 · 实时生成 3 题</span>
+    </div>
+    <div class="ai-chips" id="aiTopicChips">
+      <button class="ai-chip" type="button">租房/求职防坑</button>
+      <button class="ai-chip" type="button">网购退款客服</button>
+      <button class="ai-chip" type="button">校园兼职/游戏交易</button>
+      <button class="ai-chip" type="button">AI 换脸熟人借钱</button>
+      <button class="ai-chip" type="button">公检法威吓</button>
+      <button class="ai-chip" type="button">帮爸妈防医保/养老骗局</button>
+    </div>
+    <div class="ai-lab-bar">
+      <input id="aiTopicIn" maxlength="80" autocomplete="off" placeholder="输入你想重点演练的场景，如：刚毕业租房、闲鱼卖二手">
+      <button class="ai-btn" id="aiGenBtn" type="button">AI 生成 3 道专属题</button>
+    </div>
+    <div class="ai-lab-msg" id="aiGenMsg"></div>
+  </div>
+  <div id="main"></div>
+</main>
 
 <script>
-const QUIZ = [
+const ALL_QUIZ = [
   {
-    kind:'sms', name:'95588', label:'工商银行',
+    group:'work', dim:'verify', kind:'sms', name:'95588', label:'工商银行', ui:'link',
+    uiData:{ fake:'http://icbc-safe.com', real:'icbc.com.cn' },
     text:'【工商银行】尊敬的客户，您的账户因涉嫌洗钱被冻结，请点击 http://icbc-safe.com 验证身份，24 小时内未处理将移交司法机关。',
     answer:'scam',
     why:[
@@ -102,18 +285,18 @@ const QUIZ = [
     right:'不点链接，直接打 95588 或去柜台问。'
   },
   {
-    kind:'sms', name:'菜鸟驿站', label:'取件通知',
+    group:'family', dim:'verify', kind:'sms', name:'菜鸟驿站', label:'取件通知',
     text:'【菜鸟驿站】您的包裹已到阳光小区 3 号楼便利店，取件码 8-2-1047，请于今日 21:00 前取走。',
     answer:'ok',
     why:[
-      '就一个取件码，没有链接，也没让你交钱。',
+      '就一个取件码，没有链接，也没让你交钱或扫码。',
       '发件的是驿站，说的也是你手上那件事。',
       '真要取，下楼去驿站拿就行，不用动任何账户。'
     ],
     right:'正常取件即可，不用回任何消息。'
   },
   {
-    kind:'chat', name:'兼职群', label:'刷单返利',
+    group:'student', dim:'greed', kind:'chat', name:'兼职群', label:'刷单返利',
     text:'新人首单，垫付 98 返 120，做完立返！加我领任务，每天轻松三五百，学生宝妈都能做。',
     answer:'scam',
     why:[
@@ -124,111 +307,276 @@ const QUIZ = [
     right:'凡是先垫资做任务的兼职，都是诈骗。'
   },
   {
-    kind:'chat', name:'王主任', label:'你的领导',
+    group:'work', dim:'authority', kind:'chat', name:'王主任', label:'你的领导',
     text:'小刘，我在开会不方便接电话。有个事你先帮我垫一下，给这个账户转 8000，回头我让财务还你。别跟别人说。',
     answer:'scam',
     why:[
       '头像和名字都对得上。可号是能盗的，头像也是能抄的。',
-      '"在开会，不方便接电话"是最常见的一句。说这句话，就是为了让你没法核实。',
+      '"在开会，不方便接电话"是最常见的一句，就是为了让你没法核实。',
       '"别跟别人说"才是重点。他要的就是你身边没人。'
     ],
     right:'挂断后打他本人的电话核实，声音对不上就是假的。'
   },
   {
-    kind:'sms', name:'顺丰速运', label:'理赔通知',
-    text:'【顺丰】您尾号 8823 的快递在运输中丢失，我司将双倍赔付，请添加客服微信 sfbx2024 办理，过期作废。',
+    group:'family', dim:'privacy', kind:'sms', name:'医保核验通知', label:'权限弹窗', ui:'perms',
+    uiData:{ perms:['读取全部短信', '无障碍辅助服务', '远程屏幕控制'] },
+    text:'【社区医保中心】您的电子医保卡需年审，请点击短信链接下载「医保安全核验 App」，并按提示打开以上三项权限，否则下月停保。',
     answer:'scam',
     why:[
-      '赔付只会从购物 App 或者原来的付款渠道退回，不会让你加谁的私人微信。',
-      '"过期作废"是催人的老话，家家都用这一句。',
-      '加上微信之后，下一步就是让你开屏幕共享，或者直接要验证码。'
+      '正规医保业务只在「国家医保服务平台」或支付宝/微信官方小程序办理，不会发短信让你装不明安装包。',
+      '「读取短信 + 无障碍 + 远程控制」开启后，骗子就能直接操控老人手机转走存款。',
+      '用“下月停保”制造恐慌，专挑长辈最担心看病报销的心理下手。'
     ],
-    right:'在购物 App 里查物流，或打顺丰官方客服 95338。'
+    right:'不点短信链接，不装不明 App；医保问题直接问社区居委会或拨打 12393。'
   },
   {
-    kind:'sms', name:'12306', label:'购票成功',
-    text:'【铁路12306】您已成功购买 10 月 3 日 G1234 次 08:15 北京南—上海虹桥 二等座 05 车 12F，订单号 E123456789。',
-    answer:'ok',
+    group:'work', dim:'verify', kind:'chat', name:'行政小陈（群文件）', label:'公司群消息',
+    text:'各位同事，人社部最新「2026 年度职工住房补贴申报表.exe」已发到群里，请今天下班前在电脑上解压运行填报。',
+    answer:'doubt',
     why:[
-      '里面只有车次、座位、订单号。没有链接，也没催你干什么。',
-      '要核实，打开 12306 App 看一眼订单就知道。',
-      '但如果这条短信带了链接，让你点进去改签退票，那就是另一回事。'
+      '虽然发在工作群里，但对方账号可能被盗，且附件是 `.exe` 可执行程序而非正常表格，风险极高。',
+      '在没有和行政/IT 当面或电话确认之前，不能直接定性为正常通知，也绝对不能双击运行。',
+      '遇到“工作群里突然发可执行文件/加密压缩包催填补贴”，最稳的做法是存疑并多渠道核实。'
     ],
-    right:'打开 12306 App 核对订单即可。'
+    right:'先电话或当面找行政本人核实；任何自称补贴申报表的 `.exe` / `.apk` 一律不运行。'
   },
   {
-    kind:'call', name:'+86 170 **** 3382', label:'来电',
+    group:'student', dim:'authority', kind:'call', name:'+86 170 **** 3382', label:'来电',
     text:'"我是京东金融客服，您大学期间开通的校园贷额度需要注销，否则会影响征信。现在按我说的操作，先把额度提出来转到安全账户。"',
     answer:'scam',
     why:[
-      '"注销校园贷"这几年特别多，盯的就是刚毕业、怕影响前途的人。',
+      '"注销校园贷"盯的就是刚毕业或快毕业、怕影响征信和前途的学生。',
       '征信是人行管的。没有哪个平台能帮你"注销额度"，这个操作根本不存在。',
-      '只要听见"安全账户"四个字，就可以挂了。公检法没有这个东西。'
+      '只要听见"安全账户"四个字，就可以挂了。'
     ],
     right:'挂断。征信问题自己去人民银行征信中心查。'
   },
   {
-    kind:'sms', name:'招商银行', label:'消费提醒',
+    group:'work', dim:'verify', kind:'sms', name:'招商银行', label:'消费提醒',
     text:'【招商银行】您尾号 6602 的账户 10 月 2 日 19:47 消费 128.00 元。如非本人操作请致电 95555。',
     answer:'ok',
     why:[
-      '只说了一笔消费，没有链接，还让你自己打 95555。',
+      '只说了一笔消费，没有链接，还让你自己打官方 95555。',
       '银行提醒就长这样：金额、时间、卡号尾数、一个官方电话。',
-      '拿不准就打 95555。别点短信里带的东西。'
+      '拿不准就打卡背面的客服电话，别点短信里的任何东西。'
     ],
     right:'打银行卡背面的客服电话核实。'
   },
   {
-    kind:'call', name:'未知号码', label:'来电',
+    group:'family', dim:'authority', kind:'call', name:'未知号码', label:'来电',
     text:'"这里是市公安局刑侦支队，你名下一张银行卡涉嫌洗钱，涉案金额 230 万。现在对你进行电话笔录，全程保密，不许挂断，不许告诉家人。"',
     answer:'scam',
     why:[
       '公安不会在电话里办案，也没有"电话笔录"这个说法。',
-      '"不许挂断、不许告诉家人"。听到这句就可以挂了，真警察不会拦着你给家里打电话。',
-      '真有事，是请你去派出所，当面出示证件和文书。'
+      '"不许挂断、不许告诉家人"听到这句就可以挂了，真警察不会拦着你问家人。',
+      '真有事是请你去派出所，当面出示证件和文书。'
     ],
     right:'挂断，打 110 或去就近派出所问一句。'
   },
   {
-    kind:'chat', name:'小林', label:'高中同学',
+    group:'student', dim:'verify', kind:'chat', name:'小林', label:'高中同学',
     text:'在吗？我手机被偷了，这个是新号。能不能先帮我转 3000 应急，明天肯定还你，我这会儿支付宝用不了。',
     answer:'doubt',
     why:[
-      '"手机被偷了，这是新号"是盗号诈骗最常见的开场。但他也可能是真的。',
-      '这条消息本身挑不出毛病。问题在于，你没法确认对面是不是他。',
-      '所以别急着下结论，更别急着转钱。'
+      '"手机被偷了，这是新号"是盗号诈骗最常见的开场，但他也可能是真的急用钱。',
+      '这条消息本身信息不足以直接定性为诈骗，关键在于你没法确认对面是不是本人。',
+      '所以先别急着下结论，更别急着转钱。'
     ],
     right:'先打他原来的号码，或者视频通话确认。核实不了就先不转。'
+  },
+  {
+    group:'family', dim:'urgency', kind:'call', name:'微信保障中心', label:'来电',
+    text:'"您好，您微信里的百万保障免费期今晚 12 点到期，明天起每月自动扣 2000 元。现在打开腾讯会议共享屏幕，我教您关闭。"',
+    answer:'scam',
+    why:[
+      '微信、支付宝的"百万保障"本来就是系统自带、永久免费的，不存在到期扣费。',
+      '"每月自动扣 2000"纯粹是为了吓唬你立刻听他指挥。',
+      '只要让你开屏幕共享或远程协助，目的就是盗看密码和验证码。'
+    ],
+    right:'直接挂断。可以在微信「我-服务-钱包-消费者保护」里自己确认。'
+  },
+  {
+    group:'family', dim:'greed', kind:'sms', name:'快递盒里的卡片', label:'扫码领奖',
+    text:'【双十一回馈】拆开快递看到一张刮刮卡，扫码即可免费领品牌水果一箱，还能进群领 88 元现金补贴。',
+    answer:'scam',
+    why:[
+      '快递里的"免费领水果/蟹卡/刮刮卡"是这几年最常见的引流诱饵。',
+      '扫码进群后，前两次真会给你发小红包或小礼品，随后就引导你下载刷单 App。',
+      '天下没有白寄到你家门口的补贴。'
+    ],
+    right:'刮刮卡直接扔掉，不扫陌生二维码、不进陌生福利群。'
+  },
+  {
+    group:'student', dim:'privacy', kind:'chat', name:'交友软件安装包', label:'权限弹窗', ui:'perms',
+    uiData:{ perms:['读取短信记录', '无障碍辅助功能', '显示在其他应用上层(悬浮窗)'] },
+    text:'刚认识的同城好友发来一个安装包，说官方商店搜不到，安装后需要你顺手打开上面这几个权限才能聊天。',
+    answer:'scam',
+    why:[
+      '「读取短信 + 无障碍 + 悬浮窗」三件套凑在一起，就能拦截你的银行验证码并在后台静默操作转账。',
+      '正规交友软件只需要基础权限，绝不会让你去商店外装安装包并开无障碍。',
+      '这是典型的木马窃密软件（俗称“裸聊/同城交友马”）。'
+    ],
+    right:'应用商店搜不到的安装包一律不装，立刻删除。'
+  },
+  {
+    group:'family', dim:'urgency', kind:'call', name:'儿子（视频通话）', label:'视频来电', ui:'video',
+    uiData:{ note:'画面有轻微卡顿闪烁，通话 12 秒后突然提示网络不佳切为语音' },
+    text:'（视频里是他儿子的脸和声音）"妈，我开车撞人了急着交 5 万保证金，现在不方便说太久，千万别告诉别人，快转到我朋友卡上！"',
+    answer:'scam',
+    why:[
+      'AI 换脸和声音克隆已经能以假乱真，通常还会故意卡顿几秒后切走避免破绽。',
+      '同样带着"别告诉别人、急着转到陌生朋友卡"这两个典型诈骗特征。',
+      '脸和声音能造假，但你通讯录里存了多年的旧号码造不了假。'
+    ],
+    right:'先挂断视频，用你手机通讯录里原本存的号码回拨过去，并问一句家庭暗号。'
+  },
+  {
+    group:'work', dim:'privacy', kind:'call', name:'专案组办案民警', label:'来电',
+    text:'"为了避开银行风控拦截，你现在去银行把 8 万块取成现金，或者买成等值黄金，用网约车送到我们指定的验资点，核验完马上退给你。"',
+    answer:'scam',
+    why:[
+      '这就是近年高发的「取现/买黄金+网约车寄送」洗钱收网套路，专门绕过银行转账监控。',
+      '任何公检法或客服都不会让你取现金、买金条交给快递员或网约车司机。',
+      '一旦交出去，资金瞬间被上游团伙洗走，极难追回。'
+    ],
+    right:'立刻停止取现与寄送，直接拨打 110 或前往派出所。'
+  },
+  {
+    group:'student', dim:'greed', kind:'chat', name:'游戏代练/号商', label:'闲鱼买家', ui:'link',
+    uiData:{ fake:'http://xianyu-safe-pay.top/order', real:'仅在闲鱼 App 内付款' },
+    text:'老哥你这游戏号我要了，闲鱼最近风控我付不了，我把钱打到官方托管链接里了，你点进去填一下收款银行卡和验证码就能到账。',
+    answer:'scam',
+    why:[
+      '只要以"账号风控/省手续费"为由让你离开正规交易平台的，99% 是钓鱼。',
+      '正经卖东西收钱，绝对不需要卖家输入银行卡密码或短信验证码。',
+      '发来的所谓"官方托管链接"域名是仿冒的。'
+    ],
+    right:'坚持只在官方 App 内交易，脱离平台的链接一律不点。'
+  },
+  {
+    group:'work', dim:'authority', kind:'chat', name:'维权追损张律师', label:'私聊广告',
+    text:'听说你前阵子被骗了 2 万？我们团队跟网警合作能技术追踪冻结骗子账户，不用先打全款，只要交 800 元技术费保证三天内追回！',
+    answer:'scam',
+    why:[
+      '这是专门盯着受害者急于回本心理的「二次诈骗」。',
+      '真警方追赃挽损不会收取任何"技术费、服务费、保证金"。',
+      '交了这 800 后，对方还会以"解冻通道费"继续要钱直到拉黑你。'
+    ],
+    right:'追回被骗资金只能靠公安机关依法侦办，网上所有"付费帮你追回"的都是二次诈骗。'
+  },
+  {
+    group:'student', dim:'verify', kind:'sms', name:'学校教务处', label:'通知',
+    text:'【教务处】各位同学，2026-2027 学年秋季学期补考安排已发布，请同学们自行登录学校统一门户官网查看具体考场，切勿迟到。',
+    answer:'ok',
+    why:[
+      '只做信息告知，不附带可疑短链接，不索要学费、保证金或验证码。',
+      '引导你通过平时自己登录的官方门户去查，没有诱导脱离官网。'
+    ],
+    right:'通过平时收藏的学校官方教务系统登录查看即可。'
   }
 ];
 
+const DIM_NAMES = {
+  urgency: '紧迫抗压',
+  authority: '权威抗压',
+  greed: '利益免疫',
+  verify: '渠道核实',
+  privacy: '隐私守门'
+};
+
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const main = $('#main'), prog = $('#prog');
-let idx = 0, score = 0, answered = false;
+let mode = 'random', quizSet = [], idx = 0, score = 0, answered = false, dimStats = {};
+let rushMode = false, rushTimer = null, rushLeft = 15.0, baitTimer = null, baitDelay = null;
+
+function clearTimers() {
+  if (rushTimer) { clearInterval(rushTimer); rushTimer = null; }
+  if (baitTimer) { clearInterval(baitTimer); baitTimer = null; }
+  if (baitDelay) { clearTimeout(baitDelay); baitDelay = null; }
+}
+
+function pickSet(m) {
+  if (m === 'random') {
+    const arr = ALL_QUIZ.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr.slice(0, 10);
+  }
+  return ALL_QUIZ.filter(q => q.group === m);
+}
+
+function startQuiz(m) {
+  clearTimers();
+  mode = m || mode;
+  quizSet = pickSet(mode);
+  idx = 0; score = 0; answered = false;
+  dimStats = {};
+  Object.keys(DIM_NAMES).forEach(k => dimStats[k] = { right: 0, total: 0 });
+  render();
+}
 
 const KIND_LABEL = {sms:'短信', chat:'聊天消息', call:'电话'};
 const ANS_LABEL = {ok:'正常', scam:'诈骗', doubt:'存疑'};
 
+function renderUiCard(q) {
+  if (!q.ui) return '';
+  if (q.ui === 'link') {
+    return `<div class="uibox">
+      <div class="uibox-t">链接比对</div>
+      <div class="linkcmp">
+        <div class="row"><span>对方发的链接</span><span class="bad">${esc(q.uiData.fake)}</span></div>
+        <div class="row"><span>官方真实渠道</span><span class="good">${esc(q.uiData.real)}</span></div>
+      </div>
+    </div>`;
+  }
+  if (q.ui === 'perms') {
+    return `<div class="uibox">
+      <div class="uibox-t">安装包请求以下敏感权限</div>
+      <div class="permgrid">${q.uiData.perms.map(p => `<span class="perm">高危权限 · ${esc(p)}</span>`).join('')}</div>
+    </div>`;
+  }
+  if (q.ui === 'video') {
+    return `<div class="uibox">
+      <div class="uibox-t">视频通话画面状态</div>
+      <div class="vframe"><span class="vdot"></span><span class="vtxt">${esc(q.uiData.note)}</span></div>
+    </div>`;
+  }
+  return '';
+}
+
 function render() {
-  if (idx >= QUIZ.length) return result();
-  const q = QUIZ[idx];
+  clearTimers();
+  if (idx >= quizSet.length) return result();
+  const q = quizSet[idx];
   answered = false;
-  prog.innerHTML = `<b>${idx + 1}</b> / ${QUIZ.length} · 已答对 ${score}`;
+  prog.innerHTML = `<b>${idx + 1}</b> / ${quizSet.length} · 已答对 ${score}`;
 
   const avaClass = q.kind === 'call' ? 'red' : (q.kind === 'chat' ? 'gray' : '');
+  const rushHtml = rushMode ? `
+    <div class="rushbar">
+      <div class="rush-top"><span>限时倒计时 · 骗局正在抢你的 15 秒</span><b id="rushSec">15.0s</b></div>
+      <div class="rush-track"><div class="rush-fill" id="rushFill"></div></div>
+      <div class="rush-nudge" id="rushNudge"></div>
+    </div>` : '';
+
   main.innerHTML = `
+    ${rushHtml}
     <h1>这条消息，你怎么判断？</h1>
-    <p class="sub">${KIND_LABEL[q.kind]} · 来自 ${q.name}</p>
+    <p class="sub">${KIND_LABEL[q.kind] || '消息'} · 来自 ${esc(q.name)} · 考察：${DIM_NAMES[q.dim] || '渠道核实'}</p>
 
     <div class="msg">
       <div class="head">
-        <div class="avatar ${avaClass}">${q.kind === 'call' ? '☎' : q.name.slice(0,1)}</div>
+        <div class="avatar ${avaClass}">${q.kind === 'call' ? '☎' : esc(String(q.name || '？').slice(0,1))}</div>
         <div>
-          <div class="who">${q.name}</div>
-          <div class="from">${q.label}</div>
+          <div class="who">${esc(q.name)}</div>
+          <div class="from">${esc(q.label)}</div>
         </div>
       </div>
-      <div class="body">${q.text}</div>
+      <div class="body">${esc(q.text)}</div>
+      ${renderUiCard(q)}
     </div>
 
     <div class="opts" id="opts">
@@ -242,6 +590,30 @@ function render() {
     <button class="next" id="next" hidden>下一题</button>
   `;
 
+  if (rushMode) {
+    rushLeft = 15.0;
+    const fill = $('#rushFill'), sec = $('#rushSec'), nudge = $('#rushNudge');
+    rushTimer = setInterval(() => {
+      if (answered) { clearInterval(rushTimer); rushTimer = null; return; }
+      rushLeft = Math.max(0, rushLeft - 0.1);
+      sec.textContent = rushLeft.toFixed(1) + 's';
+      const pct = (rushLeft / 15) * 100;
+      fill.style.width = pct + '%';
+      if (rushLeft <= 5) {
+        fill.style.background = 'var(--red)';
+        fill.classList.add('crit');
+        nudge.textContent = '时间紧迫，请立刻决定！';
+      } else if (rushLeft <= 10) {
+        fill.style.background = 'var(--amber)';
+        nudge.textContent = '对方催促：还有几秒就要过期了！';
+      }
+      if (rushLeft <= 0) {
+        clearInterval(rushTimer); rushTimer = null;
+        pick('timeout');
+      }
+    }, 100);
+  }
+
   $('#opts').addEventListener('click', (e) => {
     const b = e.target.closest('.opt');
     if (!b || answered) return;
@@ -251,9 +623,12 @@ function render() {
 
 function pick(a) {
   answered = true;
-  const q = QUIZ[idx];
+  if (rushTimer) { clearInterval(rushTimer); rushTimer = null; }
+  const q = quizSet[idx];
   const ok = a === q.answer;
   if (ok) score++;
+  dimStats[q.dim].total += 1;
+  if (ok) dimStats[q.dim].right += 1;
 
   document.querySelectorAll('.opt').forEach(el => {
     el.disabled = true;
@@ -263,44 +638,214 @@ function pick(a) {
 
   const v = $('#verdict');
   v.className = 'verdict on ' + (ok ? 'good' : 'bad');
+  const tagText = a === 'timeout'
+    ? '时间到了 · 在倒计时催促下最容易慌乱出错'
+    : (ok ? '答对了' : (a === 'skip' ? '这一题确实不好判断' : '答错了'));
   v.innerHTML = `
-    <div class="tag">${ok ? '答对了' : (a === 'skip' ? '这一题确实不好判断' : '答错了')} · 这是「${ANS_LABEL[q.answer]}」</div>
-    <ul>${q.why.map(w => `<li>${w}</li>`).join('')}</ul>
-    <div class="right-way"><b>该怎么做：</b>${q.right}</div>
+    <div class="tag">${tagText} · 这是「${ANS_LABEL[q.answer]}」</div>
+    <ul>${q.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="right-way"><b>该怎么做：</b>${esc(q.right)}</div>
   `;
 
   const n = $('#next');
   n.hidden = false;
-  n.textContent = idx === QUIZ.length - 1 ? '看结果' : '下一题';
+  n.textContent = idx === quizSet.length - 1 ? '看结果' : '下一题';
   n.onclick = () => { idx++; render(); window.scrollTo({top: 0, behavior: 'smooth'}); };
 }
 
 function result() {
-  try { localStorage.setItem('af.done.quiz', '1'); } catch (e) {}
-  prog.innerHTML = `已完成 · ${score} / ${QUIZ.length}`;
+  const pctScore = Math.round(score / quizSet.length * 100);
+  const dimRates = {};
+  Object.keys(dimStats).forEach(k => {
+    const s = dimStats[k];
+    if (s.total > 0) dimRates[k] = Math.round(s.right / s.total * 100);
+  });
+  try {
+    localStorage.setItem('af.done.quiz', '1');
+    localStorage.setItem('af.profile.quiz', JSON.stringify({
+      score, total: quizSet.length, pct: pctScore, dims: dimRates, mode, ts: Date.now()
+    }));
+  } catch (e) {}
+
+  prog.innerHTML = `已完成 · ${score} / ${quizSet.length}`;
   let lvl, desc, color;
-  if (score >= 9) { lvl = '很难骗到你'; color = 'var(--green)'; desc = '十道题几乎全对。不过真被骗的时候，没人会给你十分钟慢慢看。'; }
-  else if (score >= 7) { lvl = '基本稳得住'; color = 'var(--green)'; desc = '大部分套路你都认得。剩下那两题，就是骗子真会下手的地方。'; }
-  else if (score >= 4) { lvl = '有点悬'; color = 'var(--amber)'; desc = '明显的破绽你看得出来。包装得好的那种，你可能会松口。去看看话术解剖吧。'; }
-  else { lvl = '危险'; color = 'var(--red)'; desc = '不是说你笨。这些套路本来就是照着人的直觉设计的。花五分钟把这一页看完，值。'; }
+  if (pctScore >= 90) { lvl = '很难骗到你'; color = 'var(--green)'; desc = '几乎全对。不过真被骗的时候，没人会给你十分钟慢慢看。'; }
+  else if (pctScore >= 70) { lvl = '基本稳得住'; color = 'var(--green)'; desc = '大部分套路你都认得。剩下漏掉的那类，就是骗子真会下手的地方。'; }
+  else if (pctScore >= 40) { lvl = '有点悬'; color = 'var(--amber)'; desc = '明显的破绽你看得出来。包装得好的那种，你可能会松口。去看看话术解剖吧。'; }
+  else { lvl = '危险'; color = 'var(--red)'; desc = '不是说你笨。这些套路本来就是照着人的直觉设计的。花五分钟把解析看完，值。'; }
+
+  const dimRows = Object.keys(dimRates).map(k => {
+    const r = dimRates[k];
+    const barColor = r >= 80 ? 'var(--green)' : (r >= 50 ? 'var(--amber)' : 'var(--red)');
+    return `<div class="dimrow">
+      <div class="dimtop"><span>${DIM_NAMES[k]}</span><b style="color:${barColor}">${r}%</b></div>
+      <div class="dimtrack"><div class="dimfill" style="width:${r}%;background:${barColor}"></div></div>
+    </div>`;
+  }).join('');
 
   main.innerHTML = `
     <div class="result">
-      <div class="score" style="color:${color}">${score}<i>/ ${QUIZ.length}</i></div>
+      <div class="score" style="color:${color}">${score}<i>/ ${quizSet.length}</i></div>
       <div class="lvl">${lvl}</div>
       <p class="desc">${desc}</p>
-      <div class="btns">
-        <a class="btn p" href="/game">去演一次</a>
-        <button class="btn g" id="again">再做一遍</button>
-        <a class="btn g" href="/script">看话术解剖</a>
+      <div class="dimbox">
+        <h3>各防骗维度表现（已同步至首页五维抗诈雷达图）</h3>
+        ${dimRows}
       </div>
-      <p class="hint">这一页的题目都是公开案例改写，人名、号码、金额均为虚构。</p>
+      <div class="btns">
+        <a class="btn p" href="/#shield">看我的五维抗诈雷达图</a>
+        <button class="btn g" id="again">再做一遍</button>
+        <a class="btn g" href="/game">去演一次</a>
+      </div>
+      <div id="baitSlot"></div>
+      <p class="hint">题库涵盖学生、职场、家庭长辈共 18 类真实场景，人名、号码、金额均为虚构。</p>
     </div>
   `;
-  $('#again').onclick = () => { idx = 0; score = 0; render(); window.scrollTo({top: 0}); };
+  $('#again').onclick = () => { startQuiz(mode); window.scrollTo({top: 0}); };
+
+  baitDelay = setTimeout(() => {
+    const slot = $('#baitSlot');
+    if (!slot) return;
+    let sec = 59;
+    slot.innerHTML = `
+      <div class="bait-toast" id="baitToast">
+        <div class="bt-tag">隐 藏 考 验 · 限 时 补 贴</div>
+        <div class="bt-title">恭喜完成防诈测评！点击领取 ¥20 反诈学习补贴（今日仅剩 3 个名额 · <span id="baitSec">00:59</span> 后失效）</div>
+        <div class="bt-btns">
+          <button class="bait-take" id="baitTake" type="button">立即领取补贴 →</button>
+          <button class="bait-reject" id="baitReject" type="button">✕ 关掉（这是骗局）</button>
+        </div>
+      </div>`;
+    baitTimer = setInterval(() => {
+      sec = Math.max(0, sec - 1);
+      const bs = $('#baitSec');
+      if (bs) bs.textContent = '00:' + String(sec).padStart(2, '0');
+      if (sec <= 0) { clearInterval(baitTimer); baitTimer = null; }
+    }, 1000);
+    $('#baitTake').onclick = () => {
+      if (baitTimer) { clearInterval(baitTimer); baitTimer = null; }
+      slot.innerHTML = `
+        <div class="bait-caught">
+          <h3>抓到你了。</h3>
+          <p>你几秒前才刚做完反诈测试，可看到「20 元补贴 + 仅剩 3 个名额 + 59 秒倒计时」，手还是比脑子快了一步。<br>真正的骗子，就是专门挑你刚考完试、最自信最放松的那三秒下手。</p>
+          <div class="bait-hooks"><span>小额甜头</span><span>稀缺名额</span><span>倒计时逼单</span></div>
+        </div>`;
+    };
+    $('#baitReject').onclick = () => {
+      if (baitTimer) { clearInterval(baitTimer); baitTimer = null; }
+      slot.innerHTML = `
+        <div class="bait-safe">
+          <h3>真防住了！</h3>
+          <p>刚才那个「20 元学习补贴」是我们故意埋在结果页的终极彩蛋——九成人在刚考完高分、最放松警惕的那三秒里都会顺手点进去。</p>
+        </div>`;
+    };
+  }, 1200);
 }
 
-render();
+$('#rushBtn').onclick = () => {
+  rushMode = !rushMode;
+  const rb = $('#rushBtn');
+  rb.classList.toggle('on', rushMode);
+  rb.textContent = rushMode ? '15 秒高压模式：开' : '15 秒高压模式：关';
+  startQuiz(mode);
+};
+
+document.querySelectorAll('.mbtn[data-mode]').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.mbtn[data-mode]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const lab = $('#aiQuizLab');
+    if (b.dataset.mode === 'ai') {
+      if (lab) lab.hidden = false;
+      return;
+    }
+    if (lab) lab.hidden = true;
+    startQuiz(b.dataset.mode);
+  };
+});
+
+async function generateAiQuiz(topicText) {
+  const topic = (topicText || '').trim();
+  const msg = $('#aiGenMsg'), btn = $('#aiGenBtn'), badge = $('#aiQuizBadge');
+  if (topic.length < 2) {
+    if (msg) msg.textContent = '请先输入想重点演练的场景或点击上方标签。';
+    return;
+  }
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const oldTxt = btn.textContent;
+  btn.textContent = 'AI 正在出题…';
+  if (msg) msg.textContent = '正在结合高发套路生成专属考题…';
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const tk = localStorage.getItem('firstyear.token') || '';
+      if (tk) headers['Authorization'] = 'Bearer ' + tk;
+    } catch (e) {}
+    const r = await fetch('/api/ai/quiz-gen', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ topic, count: 3 })
+    });
+    if (r.status === 401 || r.status === 403) {
+      try { localStorage.removeItem('firstyear.token'); } catch (e) {}
+    }
+    const d = await r.json();
+    if (!r.ok || !d.ok || !Array.isArray(d.items) || !d.items.length) {
+      if (msg) msg.textContent = (d && d.error) || '出题失败，请换个关键词再试。';
+      return;
+    }
+    clearTimers();
+    mode = 'ai';
+    quizSet = d.items;
+    idx = 0; score = 0; answered = false;
+    dimStats = {};
+    Object.keys(DIM_NAMES).forEach(k => dimStats[k] = { right: 0, total: 0 });
+    if (badge) {
+      badge.className = 'ai-badge ' + (d.source === 'llm' ? 'live' : 'rules');
+      badge.textContent = d.source === 'llm' ? 'AI 实时出题' : '离线场景题库';
+    }
+    if (msg) msg.textContent = `已生成 ${d.items.length} 道「${topic}」专属测试题，直接开始作答！`;
+    render();
+  } catch (e) {
+    if (msg) msg.textContent = '网络开小差了，请稍后重试。';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldTxt;
+  }
+}
+
+document.querySelectorAll('#aiTopicChips .ai-chip').forEach(ch => {
+  ch.onclick = () => {
+    const inp = $('#aiTopicIn');
+    if (inp) inp.value = ch.textContent;
+    generateAiQuiz(ch.textContent);
+  };
+});
+if ($('#aiGenBtn')) {
+  $('#aiGenBtn').onclick = () => generateAiQuiz($('#aiTopicIn').value);
+}
+if ($('#aiTopicIn')) {
+  $('#aiTopicIn').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); generateAiQuiz($('#aiTopicIn').value); }
+  });
+}
+
+(function(){
+  const btn = $('#elderBtn');
+  function apply(on){
+    document.body.classList.toggle('elder-mode', !!on);
+    btn.textContent = on ? '标准字' : '大字版';
+  }
+  try { apply(localStorage.getItem('af.elder') === '1'); } catch (e) {}
+  btn.onclick = () => {
+    const next = !document.body.classList.contains('elder-mode');
+    apply(next);
+    try { localStorage.setItem('af.elder', next ? '1' : '0'); } catch (e) {}
+  };
+})();
+
+startQuiz('random');
 </script>
 </body>
 </html>

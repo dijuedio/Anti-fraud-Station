@@ -87,6 +87,7 @@
    "actions": [
     {
      "label": "先交 98 试试",
+     "pit": true,
      "delta": {
       "money": -98,
       "trust": 4
@@ -188,6 +189,7 @@
    "actions": [
     {
      "label": "把验证码念给他",
+     "pit": true,
      "delta": {
       "money": -1800,
       "trust": 5,
@@ -241,6 +243,7 @@
    "actions": [
     {
      "label": "再垫 3000 把组合任务做完",
+     "pit": true,
      "delta": {
       "money": -3000,
       "trust": 6
@@ -342,6 +345,7 @@
    "actions": [
     {
      "label": "下载软件，按他说的做",
+     "pit": true,
      "delta": {
       "money": -5000,
       "blackout": 10
@@ -443,6 +447,7 @@
    "actions": [
     {
      "label": "按他说的转账",
+     "pit": true,
      "delta": {
       "money": -6000,
       "blackout": 15
@@ -495,6 +500,7 @@
    "actions": [
     {
      "label": "加微信，直接交易",
+     "pit": true,
      "delta": {
       "money": -500,
       "alert": -8
@@ -509,6 +515,7 @@
     },
     {
      "label": "点开他发的链接看看",
+     "pit": true,
      "delta": {
       "alert": -10,
       "blackout": 4
@@ -547,6 +554,7 @@
    "actions": [
     {
      "label": "充 3 万，赶上这波活动",
+     "pit": true,
      "delta": {
       "money": -30000,
       "trust": 10
@@ -554,6 +562,7 @@
     },
     {
      "label": "投 500 试试水",
+     "pit": true,
      "delta": {
       "money": -500,
       "trust": 4

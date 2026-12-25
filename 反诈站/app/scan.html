@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>扫一条 · 别接</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/common.css">
 <style>
-  :root{--bg:#08090b;--bg2:#0d0f13;--line:rgba(255,255,255,.075);--ink:#f5f6f8;--dim:#8a8f99;--dim2:#5f646d;--green:#2ee6a8;--red:#ff4d4d;--amber:#f5a524}
+  :root{--bg:#f5f1e8;--bg2:#fffdf9;--line:rgba(20,19,17,.14);--ink:#141311;--dim:#5d584f;--dim2:#817a6e;--green:#0b6e4f;--red:#d92b2b;--amber:#b8650a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden}
   .wrap{max-width:820px;margin:0 auto;padding:0 22px}
   header{position:sticky;top:0;z-index:10;background:rgba(8,9,11,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .bar{display:flex;align-items:center;justify-content:space-between;height:58px}
@@ -20,8 +22,25 @@
   .sub{color:var(--dim);font-size:15px;margin:0 0 8px;max-width:34em}
   .privacy{font-size:12.5px;color:var(--amber);opacity:.85;margin:0 0 24px}
 
-  .box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px;transition:.2s}
-  .box:focus-within{border-color:rgba(46,230,168,.45);box-shadow:0 0 0 4px rgba(46,230,168,.06)}
+  .box{
+    background:linear-gradient(165deg,rgba(18,24,33,.86),rgba(10,13,18,.92));
+    border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:0;margin-bottom:14px;
+    box-shadow:0 18px 46px -30px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.07);
+    overflow:hidden;transition:.2s;
+  }
+  .box-chrome{
+    display:flex;align-items:center;justify-content:space-between;padding:9px 16px;
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);
+    font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--dim2);letter-spacing:.08em;
+  }
+  .box-dots{display:inline-flex;gap:6px}
+  .box-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .box-dots i:first-child{background:rgba(255,77,77,.65)}
+  .box-dots i:nth-child(2){background:rgba(245,165,36,.65)}
+  .box-dots i:nth-child(3){background:rgba(46,230,168,.65)}
+  .box:focus-within{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 4px rgba(46,230,168,.08),0 20px 50px -28px rgba(46,230,168,.35)}
+  body.elder-mode .box{background:#fff;border-color:rgba(0,0,0,.16);box-shadow:none}
+  body.elder-mode .box-chrome{background:#f5f7fa;color:#5d6675}
   textarea{
     all:unset;display:block;width:100%;min-height:150px;padding:16px;font:15px/1.8 inherit;
     color:var(--ink);resize:vertical;box-sizing:border-box;
@@ -36,7 +55,7 @@
   .chip:hover{border-color:rgba(46,230,168,.4);color:var(--green)}
 
   .go{
-    all:unset;cursor:pointer;display:block;width:100%;text-align:center;padding:16px;border-radius:13px;
+    all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;padding:16px;border-radius:13px;
     background:var(--green);color:#04120c;font-weight:600;font-size:15.5px;transition:.16s;
   }
   .go:hover{filter:brightness(1.06)}
@@ -75,7 +94,20 @@
     background:var(--bg2);border-left:2px solid rgba(255,255,255,.18);border-radius:0 12px 12px 0;
     padding:16px 18px;font-size:14.5px;line-height:1.95;color:#cfd3da;white-space:pre-wrap;
   }
-  .think .cur{color:var(--green)}
+  .origbox{
+    background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;font-size:14.5px;line-height:1.95;color:#cfd3da;white-space:pre-wrap;word-break:break-word;
+  }
+  mark.hl{
+    background:rgba(255,77,77,.2);color:#ffd8d6;border-bottom:1.5px solid var(--red);
+    border-radius:4px;padding:1px 3px;cursor:pointer;
+  }
+  .hltip{
+    margin-top:8px;padding:10px 13px;border-radius:10px;font-size:13px;line-height:1.65;
+    background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.35);color:#ffd8d6;display:none;
+  }
+  .hltip.on{display:block}
+  body.elder-mode .hltip{color:#7f1d1d;background:rgba(200,30,30,.08)}
 
   .sig{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden;background:var(--bg2)}
   .sig q{display:block;quotes:none;padding:13px 16px;font-size:14px;color:#e8eaee;border-bottom:1px solid var(--line)}
@@ -83,33 +115,170 @@
   .sig q::after{content:"”";color:var(--dim2)}
   .sig p{margin:0;padding:11px 16px;font-size:13px;color:#b3b8c1;line-height:1.7}
 
+  .rule-hit{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:10px;
+    background:rgba(245,165,36,.07);border:1px solid rgba(245,165,36,.24);margin-bottom:8px;font-size:13.5px;color:#e7dcc8;
+  }
+  .rule-hit b{color:var(--amber);white-space:nowrap}
+
+  .script-link{
+    display:flex;align-items:center;justify-content:space-between;text-decoration:none;
+    padding:14px 18px;border-radius:12px;background:#11161c;border:1px solid rgba(46,230,168,.3);
+    color:var(--green);font-size:14px;font-weight:500;margin-bottom:16px;transition:.16s;
+  }
+  .script-link:hover{background:rgba(46,230,168,.09)}
+
+  .url-card{border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:9px;background:var(--bg2)}
+  .url-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  .url-tag{font-family:inherit;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+  .url-tag.high{color:#ff8b84;border-color:rgba(255,77,77,.4);background:rgba(255,77,77,.1)}
+  .url-tag.mid{color:var(--amber);border-color:rgba(245,165,36,.4);background:rgba(245,165,36,.08)}
+  .url-tag.low{color:var(--green);border-color:rgba(46,230,168,.35);background:rgba(46,230,168,.08)}
+  .url-parts{font-size:12.5px;color:var(--dim);margin-bottom:4px}
+  .url-parts b{color:var(--ink)}
+  .url-why{font-size:13px;color:#cfd3da}
+
   .advice{padding:16px 18px;border-radius:12px;background:rgba(46,230,168,.07);border-left:2px solid var(--green);font-size:14.5px;line-height:1.8;color:#dcdfe4}
   .advice b{color:var(--green)}
 
-  .again{all:unset;cursor:pointer;display:block;width:100%;text-align:center;padding:14px;border-radius:12px;border:1px solid var(--line);color:#d6d9de;font-size:14.5px;margin-top:6px}
+  .fam-card{padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(245,165,36,.09),rgba(46,230,168,.06));border:1px solid rgba(245,165,36,.32)}
+  .fam-card p{margin:0 0 12px;font-size:14px;line-height:1.8;color:#ebe6dc}
+  .fam-copy{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;background:rgba(245,165,36,.18);border:1px solid rgba(245,165,36,.45);color:#ffd27d;font-size:13px;font-weight:600;transition:.16s}
+  .fam-copy:hover{background:rgba(245,165,36,.28)}
+
+  .again{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;padding:14px;border-radius:12px;border:1px solid var(--line);color:#d6d9de;font-size:14.5px;margin-top:6px}
   .again:hover{background:rgba(255,255,255,.04)}
 
   .err{padding:14px 16px;border-radius:12px;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.28);color:#ffb4ae;font-size:14px;margin-top:16px;display:none}
   .err.on{display:block}
 
   .foot{color:var(--dim2);font-size:12.5px;line-height:1.9;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  .scan-art{
+    margin:0 0 22px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(20,19,17,.15);
+    position:relative;height:164px;background:#f5f1e8;
+    box-shadow:0 12px 28px -22px rgba(20,19,17,.3);
+  }
+  .scan-art img{width:100%;height:100%;object-fit:cover;display:block;opacity:1}
+  .scan-art::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(245,241,232,.96) 0%,rgba(245,241,232,.78) 48%,rgba(245,241,232,.14) 100%);
+  }
+  .scan-art-cap{position:absolute;left:22px;bottom:18px;right:22px;z-index:2}
+  .scan-art-cap b{display:block;font-size:15.5px;color:#141311;font-family:var(--font-serif);font-weight:800;margin-bottom:3px}
+  .scan-art-cap span{font-size:12.5px;color:#5d584f}
+
+  .step-flow{display:grid;gap:9px}
+  .step-card{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;
+    background:var(--bg2);border:1px solid var(--line);animation:rise .35s both;
+  }
+  .step-tag{
+    flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+    background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.38);color:var(--green);white-space:nowrap;
+  }
+  .step-det{font-size:13.5px;line-height:1.68;color:#d6dce2}
+  .safe-reply{
+    margin-top:10px;padding:12px 14px;border-radius:11px;
+    background:rgba(46,230,168,.06);border:1px dashed rgba(46,230,168,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .safe-reply span{font-size:13.5px;color:#e5f5ee;line-height:1.6;flex:1;min-width:200px}
+  .fu-box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+  .fu-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .fu-chip{
+    all:unset;cursor:pointer;font-size:12px;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--line);color:#c9cdd4;background:rgba(255,255,255,.02);transition:.15s;
+  }
+  .fu-chip:hover{border-color:rgba(46,230,168,.45);color:var(--green)}
+  .fu-thread{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+  .fu-msg{padding:10px 13px;border-radius:11px;font-size:13.5px;line-height:1.7}
+  .fu-msg.user{background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.26);color:#e6f9f2;align-self:flex-end;max-width:88%}
+  .fu-msg.ai{background:rgba(255,255,255,.035);border:1px solid var(--line);color:#d7dce2;align-self:flex-start;max-width:95%}
+  .fu-tip{margin-top:6px;font-size:12.5px;color:var(--amber);font-weight:600}
+  .fu-bar{display:flex;gap:8px}
+  .fu-bar input{
+    flex:1;min-width:0;padding:10px 13px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font:14px/1.4 inherit;
+  }
+  .fu-bar input:focus{outline:none;border-color:rgba(46,230,168,.5)}
+  body.elder-mode .step-det, body.elder-mode .fu-msg.ai{color:#1f2733}
+  body.elder-mode .step-tag{color:#065f46;border-color:rgba(10,125,86,.42);background:rgba(10,125,86,.09)}
+  body.elder-mode .safe-reply span{color:#0b3b29}
+  body.elder-mode .fu-chip{background:#fff;color:#1f2733;border-color:rgba(0,0,0,.15)}
+  body.elder-mode .fu-msg.user{background:rgba(10,125,86,.12);color:#0b3b29}
+  body.elder-mode .fu-bar input{background:#fff;color:#11151c;border-color:rgba(0,0,0,.18)}
+  /* 杂志特稿浅色画报风精修 */
+  header{background:rgba(245,241,232,.92)!important;border-bottom:1.5px solid rgba(20,19,17,.14)!important}
+  .box{background:#fffdf9;border:1.5px solid rgba(20,19,17,.18);box-shadow:0 12px 30px -24px rgba(20,19,17,.35)}
+  .box-chrome{background:#f3eee2;color:var(--dim)}
+  .chip,.again,.fu-chip{background:#fffdf9;border-color:rgba(20,19,17,.18);color:var(--ink)}
+  .chip:hover,.fu-chip:hover{border-color:var(--green);color:var(--green);background:#f0f8f4}
+  .go{background:var(--ink);color:#fffdf9}
+  .verdict,.step-card,.think,.origbox,.sig,.url-card,.fu-box{background:#fffdf9;border-color:rgba(20,19,17,.15);color:var(--ink)}
+  .verdict.high{background:linear-gradient(180deg,#fff5f5,#fffdf9);border-color:rgba(217,43,43,.45)}
+  .verdict.mid{background:linear-gradient(180deg,#fffaf0,#fffdf9);border-color:rgba(184,101,10,.45)}
+  .verdict.low{background:linear-gradient(180deg,#f0faf5,#fffdf9);border-color:rgba(11,110,79,.4)}
+  .think,.origbox,.step-det,.sig q,.sig p,.url-why,.advice,.fu-msg.ai{color:#262420}
+  .sig q{color:var(--ink);font-weight:600}
+  mark.hl{background:rgba(217,43,43,.14);color:#8a1212;border-bottom-color:var(--red)}
+  .hltip{background:#fff3f3;border-color:rgba(217,43,43,.4);color:#8a1212}
+  .rule-hit{background:#fff9ec;border-color:rgba(184,101,10,.35);color:#4f3108}
+  .script-link{background:#eef8f4;border-color:rgba(11,110,79,.38);color:var(--green)}
+  .advice{background:#f0f9f5;border-left-color:var(--green)}
+  .safe-reply{background:#f5fbf8;border-color:rgba(11,110,79,.38)}
+  .safe-reply span{color:#0c4533}
+  .fam-card{background:linear-gradient(135deg,#fff8eb,#f2faf6);border-color:rgba(184,101,10,.35)}
+  .fam-card p{color:#352712}
+  .fam-copy{background:#fffdf9;border-color:rgba(184,101,10,.45);color:#92400e}
+  .fu-msg.user{background:#eef8f4;border-color:rgba(11,110,79,.3);color:#0b3d2c}
+  .fu-msg.ai{background:#faf7f0;border-color:rgba(20,19,17,.12)}
+  .fu-bar input{background:#faf7f0;border-color:rgba(20,19,17,.18);color:var(--ink)}
+  .err{background:#fff3f3;border-color:rgba(217,43,43,.4);color:#991b1b}
+  .url-tag.high{color:#b91c1c;background:#fff2f2}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="back" href="/">← 返回</a>
-    <span class="left-n" id="leftN"></span>
+    <a class="back" href="/">← 首页</a>
+    <nav class="subnav" aria-label="模块切换">
+      <a href="/scan" class="cur">扫一条</a>
+      <a href="/quiz">认一认</a>
+      <a href="/game">演一次</a>
+      <a href="/script">话术解剖</a>
+      <a href="/reverse">骗一次</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="left-n" id="leftN"></span>
+      <button class="elder-btn" id="elderBtn" type="button">大字版</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <h1>把那句话贴进来。</h1>
-  <p class="sub">短信、微信、通话里听到的话都行。它会逐句告诉你，每一句在干什么。</p>
+  <div class="scan-art">
+    <img src="/static/assets/scam-evidence-noir.jpg" alt="激光扫描解析可疑文本破绽示意图" loading="lazy">
+    <div class="scan-art-cap">
+      <b>FORENSIC SCANNER · 文本与链接显微镜</b>
+      <span>逐句高亮话术诱饵 + 域名真伪拆解 + 公安部十个凡是自动核对</span>
+    </div>
+  </div>
+  <div class="lab-hero">
+    <div class="lab-hero-top">
+      <div class="dossier-k" style="margin:0">FORENSIC LAB // 01</div>
+      <span class="ai-live-pill"><i></i>AI 侦探引擎就绪 · 四步推理 + 追问</span>
+    </div>
+    <h1>把那句话贴进来。</h1>
+    <p class="sub">短信、微信、通话里听到的话都行。AI 会逐句高亮风险、拆解钓鱼链接，并支持继续追问止损办法。</p>
+  </div>
   <p class="privacy">别贴真实验证码、密码和身份证号。要贴的话，先改掉几个数字。</p>
 
   <div class="box">
+    <div class="box-chrome">
+      <span class="box-dots"><i></i><i></i><i></i></span>
+      <span>INPUT // 粘贴可疑文本或网址</span>
+    </div>
     <textarea id="ta" placeholder="比如：&#10;【平台客服】您有一笔 1,800 的退款未领取，请点击 http://… 立即办理，今晚 12 点过期。"></textarea>
   </div>
 
@@ -117,6 +286,9 @@
     <button class="chip" data-s="1">示例：假客服退款</button>
     <button class="chip" data-s="2">示例：正常快递通知</button>
     <button class="chip" data-s="3">示例：冒充公检法</button>
+    <button class="chip" data-s="4">示例：百万保障扣费</button>
+    <button class="chip" data-s="5">示例：AI 视频熟人借钱</button>
+    <button class="chip" data-s="6">示例：快递刮刮卡/钓鱼链</button>
   </div>
 
   <button class="go" id="go">帮我看一下</button>
@@ -138,6 +310,22 @@
     </div>
 
     <div class="sec">
+      <h3>原文风险标注（点击或悬停高亮处看说明）</h3>
+      <div class="origbox" id="origbox"></div>
+      <div class="hltip" id="hlTip"></div>
+    </div>
+
+    <div class="sec" id="urlSec" style="display:none">
+      <h3>链接域名显微镜（自动拆解网址真伪）</h3>
+      <div id="urlList"></div>
+    </div>
+
+    <div class="sec" id="stepsSec" style="display:none">
+      <h3>AI 四步侦探推理流</h3>
+      <div class="step-flow" id="stepsFlow"></div>
+    </div>
+
+    <div class="sec">
       <h3>它怎么想的</h3>
       <div class="think" id="think"></div>
     </div>
@@ -147,9 +335,44 @@
       <div id="sigs"></div>
     </div>
 
+    <div class="sec" id="rulesSec" style="display:none">
+      <h3>命中公安部《十个凡是》</h3>
+      <div id="rulesList"></div>
+    </div>
+
+    <a class="script-link" id="scriptLink" href="/script" style="display:none"></a>
+
     <div class="sec">
       <h3>现在该干的事</h3>
       <div class="advice" id="advice"></div>
+      <div class="safe-reply" id="safeReplyBox" style="display:none">
+        <span id="safeReplyTxt"></span>
+        <button class="ai-btn" id="copySafeReply" type="button">复制安全回绝话术</button>
+      </div>
+    </div>
+
+    <div class="sec" id="famSec" style="display:none">
+      <h3>发给爸妈/长辈的「不吵架劝阻话术」</h3>
+      <div class="fam-card">
+        <p id="famScript"></p>
+        <button class="fam-copy" id="copyFamScript" type="button">一键复制，温和发给家人</button>
+      </div>
+    </div>
+
+    <div class="sec" id="followupSec">
+      <h3>还有哪里拿不准？继续追问 AI 顾问</h3>
+      <div class="fu-box">
+        <div class="fu-chips" id="fuChips">
+          <button class="fu-chip" type="button">我点了链接但没输验证码怎么办？</button>
+          <button class="fu-chip" type="button">他能报出我真名和订单，会是真的吗？</button>
+          <button class="fu-chip" type="button">帮我写一句发给家人的温和提醒</button>
+        </div>
+        <div class="fu-thread" id="fuThread"></div>
+        <div class="fu-bar">
+          <input id="fuIn" maxlength="200" autocomplete="off" placeholder="例如：我已经念了验证码怎么办？/ 对方让下腾讯会议…">
+          <button class="ai-btn" id="fuSend" type="button">追问 AI</button>
+        </div>
+      </div>
     </div>
 
     <button class="again" id="again">再扫一条</button>
@@ -158,7 +381,7 @@
   <p class="foot">
     这只是帮你看看，不是判决书。模型也会看走眼，尤其是前半段全正常、最后一句才翻脸的那种。<br>
     拿不准就打 96110，或者把这条消息发给家里人，让他也看一眼。<br>
-    你贴的内容只用于这一次分析，不写数据库、不留存。
+    原文不会写入本站数据库，仅记录脱敏后的风险等级与长度统计；启用大模型分析时，文本会发送给模型服务商处理。
   </p>
 </main>
 
@@ -166,13 +389,38 @@
 const SAMPLES = {
   1: '【平台客服】您好，您有一笔 1,800 元的退款一直未领取，因系统升级将于今晚 24:00 过期。请点击 http://tk-refund.top/v2 填写银行卡信息办理，客服工号 0871。',
   2: '【菜鸟驿站】您的包裹已到阳光小区 3 号楼便利店，取件码 8-2-1047，请于今日 21:00 前取走。',
-  3: '我是市公安局刑侦支队的，你名下银行卡涉嫌一起洗钱案，涉案金额 230 万。这个案子还在侦查阶段，你必须保密，不许告诉家里人。现在带上银行卡，找一个安静的地方，按我说的把钱转到安全账户接受审查。'
+  3: '我是市公安局刑侦支队的，你名下银行卡涉嫌一起洗钱案，涉案金额 230 万。这个案子还在侦查阶段，你必须保密，不许告诉家里人。现在带上银行卡，找一个安静的地方，按我说的把钱转到安全账户接受审查。',
+  4: '您好，我是微信百万保障客服，您开通的「百万保障」免费期今晚到期，明天起每月自动扣费 2000 元。请下载腾讯会议打开屏幕共享，我指导您关闭免密支付。',
+  5: '（刚挂断的视频通话）儿子，我这边开车出事急用钱，先转我 5 万到朋友卡上，我现在不方便说太多，别跟你妈说，晚了就来不及了！',
+  6: '【感谢信】恭喜您抽中品牌水果一箱，微信扫码刮刮卡领奖并加客服微信进群领取红包，后续点赞任务每单立返 28 元，也可以走闲鱼外链 http://xianyu-pay.xyz 办理。'
 };
 
 const $ = (s) => document.querySelector(s);
 const ta = $('#ta'), goBtn = $('#go'), loading = $('#loading'), ltxt = $('#ltxt');
 const res = $('#res'), errBox = $('#err');
 let busy = false, typingTimer = null;
+let lastScanText = '', lastScanResult = null, fuHistory = [], fuBusy = false;
+
+function copyAnyText(txt, btn, okLabel, origLabel) {
+  const done = () => { btn.textContent = okLabel; setTimeout(() => { btn.textContent = origLabel; }, 2200); };
+  const fail = () => { btn.textContent = '复制失败，请手动复制'; setTimeout(() => { btn.textContent = origLabel; }, 2200); };
+  const fallback = (s) => {
+    try {
+      const t2 = document.createElement('textarea');
+      t2.value = s; t2.setAttribute('readonly', '');
+      t2.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.appendChild(t2); t2.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(t2);
+      return !!ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => { if (fallback(txt)) done(); else fail(); });
+  } else {
+    if (fallback(txt)) done(); else fail();
+  }
+}
 
 document.querySelectorAll('.chip').forEach(b => {
   b.onclick = () => { ta.value = SAMPLES[b.dataset.s]; ta.focus(); };
@@ -194,18 +442,26 @@ async function run() {
   const tick = setInterval(() => { si = (si + 1) % STEPS.length; ltxt.textContent = STEPS[si]; }, 1800);
 
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const tk = localStorage.getItem('firstyear.token') || '';
+      if (tk) headers['Authorization'] = 'Bearer ' + tk;
+    } catch (e) {}
     const r = await fetch('/api/scan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ text })
     });
     const data = await r.json();
 
+    if (r.status === 401 || r.status === 403) {
+      try { localStorage.removeItem('firstyear.token'); } catch (e) {}
+    }
     if (!r.ok || !data.ok) {
       showErr(data.error || '没能分析出来，稍后再试一次。');
       return;
     }
-    render(data.result);
+    render(data.result, text);
     if (typeof data.left === 'number') {
       $('#leftN').textContent = data.left > 0 ? `今天还能看 ${data.left} 条` : '今天的次数用完了';
     }
@@ -224,18 +480,86 @@ function showErr(msg) {
   errBox.classList.add('on');
 }
 
+function renderHighlightedOriginal(container, rawText, signals, level) {
+  container.innerHTML = '';
+  const tipBox = $('#hlTip');
+  if (tipBox) { tipBox.classList.remove('on'); tipBox.textContent = ''; }
+  if (level === 'low' || !signals || !signals.length) {
+    container.textContent = rawText;
+    return;
+  }
+  const ranges = [];
+  const normChar = (ch) => {
+    const map = { '，': ',', '。': '.', '！': '!', '？': '?', '；': ';', '：': ':', '“': '"', '”': '"', '‘': "'", '’': "'", '（': '(', '）': ')' };
+    return map[ch] || ch;
+  };
+  const normChars = [];
+  const normToOrig = [];
+  for (let i = 0; i < rawText.length; i++) {
+    const ch = rawText[i];
+    if (/\s/.test(ch)) continue;
+    normChars.push(normChar(ch).toLowerCase());
+    normToOrig.push(i);
+  }
+  const normRaw = normChars.join('');
+
+  signals.forEach(s => {
+    const q = (s.quote || '').trim();
+    if (!q || q.length < 2) return;
+    const idx = rawText.indexOf(q);
+    if (idx >= 0) {
+      ranges.push({ start: idx, end: idx + q.length, why: s.why || '' });
+      return;
+    }
+    const nq = [...q].filter(c => !/\s/.test(c)).map(c => normChar(c).toLowerCase()).join('');
+    if (nq.length >= 2) {
+      const nIdx = normRaw.indexOf(nq);
+      if (nIdx >= 0) {
+        const origStart = normToOrig[nIdx];
+        const origEnd = normToOrig[nIdx + nq.length - 1] + 1;
+        ranges.push({ start: origStart, end: origEnd, why: s.why || '' });
+      }
+    }
+  });
+  ranges.sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const r of ranges) {
+    if (!merged.length || r.start >= merged[merged.length - 1].end) merged.push(r);
+  }
+  let pos = 0;
+  for (const r of merged) {
+    if (r.start > pos) container.appendChild(document.createTextNode(rawText.slice(pos, r.start)));
+    const mk = document.createElement('mark');
+    mk.className = 'hl';
+    mk.title = r.why;
+    mk.setAttribute('tabindex', '0');
+    mk.setAttribute('role', 'button');
+    const qStr = rawText.slice(r.start, r.end);
+    mk.textContent = qStr;
+    const showTip = () => {
+      if (!tipBox) return;
+      tipBox.textContent = `「${qStr}」→ ${r.why || '存在可疑引导或风险特征'}`;
+      tipBox.classList.add('on');
+    };
+    mk.addEventListener('click', showTip);
+    mk.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showTip(); } });
+    container.appendChild(mk);
+    pos = r.end;
+  }
+  if (pos < rawText.length) container.appendChild(document.createTextNode(rawText.slice(pos)));
+}
+
 const TITLES = {
   high: ['很可能是诈骗', '好几处都是骗子常有的那种破绽。'],
   mid: ['有疑点，但说不准', '有几处不对劲，但也不是每句都有问题。'],
   low: ['没看出明显问题', '里面没有让你转账、点链接、报验证码的地方。']
 };
 
-function render(r) {
+function render(r, rawText) {
   const lvl = r.level || 'mid';
   const v = $('#verdict');
   v.className = 'verdict ' + lvl;
 
-  // 数字滚上去
   const target = Number(r.score) || 0;
   const el = $('#pct');
   const t0 = performance.now();
@@ -251,11 +575,71 @@ function render(r) {
 
   const [t1, t2] = TITLES[lvl] || TITLES.mid;
   $('#vtitle').textContent = t1;
-  $('#vdesc').textContent = t2;
+  $('#vdesc').textContent = t2 + (r.source === 'rules' ? '（当前为本地规则引擎离线分析）' : '');
 
-  // 思考过程打字机
+  renderHighlightedOriginal($('#origbox'), rawText, r.signals, lvl);
+
+  const urlSec = $('#urlSec'), urlList = $('#urlList');
+  if (r.url_checks && r.url_checks.length) {
+    urlSec.style.display = 'block';
+    urlList.innerHTML = '';
+    const riskText = { high: '高危钓鱼链', mid: '可疑外链', low: '官方域名' };
+    r.url_checks.forEach(u => {
+      const card = document.createElement('div');
+      card.className = 'url-card';
+      const top = document.createElement('div');
+      top.className = 'url-top';
+      const urlSpan = document.createElement('span');
+      urlSpan.textContent = u.url;
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'url-tag ' + (u.risk || 'mid');
+      tagSpan.textContent = riskText[u.risk] || '可疑外链';
+      top.appendChild(urlSpan);
+      top.appendChild(tagSpan);
+
+      const parts = document.createElement('div');
+      parts.className = 'url-parts';
+      parts.appendChild(document.createTextNode('伪装前缀：' + (u.subdomain || '无') + '  ·  真实主域名：'));
+      const rb = document.createElement('b');
+      rb.textContent = u.root_domain;
+      parts.appendChild(rb);
+
+      const why = document.createElement('div');
+      why.className = 'url-why';
+      why.textContent = u.reason || '';
+
+      card.appendChild(top);
+      card.appendChild(parts);
+      card.appendChild(why);
+      urlList.appendChild(card);
+    });
+  } else {
+    urlSec.style.display = 'none';
+  }
+
   const think = $('#think');
   think.textContent = '';
+
+  const stepsSec = $('#stepsSec'), stepsFlow = $('#stepsFlow');
+  if (stepsSec && stepsFlow && Array.isArray(r.steps) && r.steps.length) {
+    stepsSec.style.display = 'block';
+    stepsFlow.textContent = '';
+    r.steps.forEach((st, idx) => {
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      card.style.animationDelay = (idx * 90) + 'ms';
+      const tag = document.createElement('span');
+      tag.className = 'step-tag';
+      tag.textContent = st.stage || `0${idx + 1}`;
+      const det = document.createElement('div');
+      det.className = 'step-det';
+      det.textContent = st.detail || '';
+      card.append(tag, det);
+      stepsFlow.appendChild(card);
+    });
+  } else if (stepsSec) {
+    stepsSec.style.display = 'none';
+  }
   const txt = r.thinking || '（这次没有返回推理过程）';
   let i = 0;
   clearInterval(typingTimer);
@@ -280,6 +664,30 @@ function render(r) {
     sigs.innerHTML = '<div class="sig"><p>没有找到特别可疑的句子。</p></div>';
   }
 
+  const rulesSec = $('#rulesSec'), rulesList = $('#rulesList');
+  if (r.matched_rules && r.matched_rules.length) {
+    rulesSec.style.display = 'block';
+    rulesList.innerHTML = '';
+    r.matched_rules.forEach(mr => {
+      const div = document.createElement('div');
+      div.className = 'rule-hit';
+      div.innerHTML = `<b>第 ${mr.index} 条</b><span></span>`;
+      div.querySelector('span').textContent = mr.text;
+      rulesList.appendChild(div);
+    });
+  } else {
+    rulesSec.style.display = 'none';
+  }
+
+  const sl = $('#scriptLink');
+  if (r.script_ref && r.script_ref.hash) {
+    sl.style.display = 'flex';
+    sl.href = '/script' + r.script_ref.hash;
+    sl.textContent = `去《话术解剖》看「${r.script_ref.title}」完整拆解 →`;
+  } else {
+    sl.style.display = 'none';
+  }
+
   const adviceEl = $('#advice');
   adviceEl.innerHTML = '';
   const tag = document.createElement('b');
@@ -287,8 +695,73 @@ function render(r) {
   adviceEl.appendChild(tag);
   adviceEl.appendChild(document.createTextNode(r.advice || '拿不准就别操作，先问一个你信得过的人。'));
 
+  const srBox = $('#safeReplyBox'), srTxt = $('#safeReplyTxt'), srBtn = $('#copySafeReply');
+  if (srBox && srTxt && srBtn && r.safe_reply) {
+    srBox.style.display = 'flex';
+    srTxt.textContent = '安全回绝话术：「' + r.safe_reply + '」';
+    srBtn.textContent = '复制安全回绝话术';
+    srBtn.onclick = () => copyAnyText(r.safe_reply, srBtn, '已复制回绝话术 ✓', '复制安全回绝话术');
+  } else if (srBox) {
+    srBox.style.display = 'none';
+  }
+
+  lastScanText = rawText;
+  lastScanResult = r;
+  fuHistory = [];
+  if ($('#fuThread')) $('#fuThread').textContent = '';
+  if ($('#fuIn')) $('#fuIn').value = '';
+
+  const famSec = $('#famSec');
+  if (r.family_script) {
+    famSec.style.display = 'block';
+    $('#famScript').textContent = r.family_script;
+    const cbtn = $('#copyFamScript');
+    cbtn.textContent = '一键复制，温和发给家人';
+    cbtn.onclick = () => {
+      const done = () => {
+        cbtn.textContent = '已复制，直接发到家庭群即可 ✓';
+        setTimeout(() => { cbtn.textContent = '一键复制，温和发给家人'; }, 2400);
+      };
+      const fail = () => {
+        cbtn.textContent = '复制失败，请手动长按复制';
+        setTimeout(() => { cbtn.textContent = '一键复制，温和发给家人'; }, 2400);
+      };
+      const fallback = (txt) => {
+        try {
+          const ta2 = document.createElement('textarea');
+          ta2.value = txt;
+          ta2.setAttribute('readonly', '');
+          ta2.style.position = 'fixed';
+          ta2.style.left = '-9999px';
+          document.body.appendChild(ta2);
+          ta2.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta2);
+          return !!ok;
+        } catch (e) { return false; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(r.family_script).then(done).catch(() => {
+          if (fallback(r.family_script)) done(); else fail();
+        });
+      } else {
+        if (fallback(r.family_script)) done(); else fail();
+      }
+    };
+  } else {
+    famSec.style.display = 'none';
+  }
+
   res.classList.add('on');
-  try { localStorage.setItem('af.done.scan', '1'); } catch (e) {}
+  try {
+    localStorage.setItem('af.done.scan', '1');
+    const prev = JSON.parse(localStorage.getItem('af.profile.scan') || '{}');
+    localStorage.setItem('af.profile.scan', JSON.stringify({
+      count: (prev.count || 0) + 1,
+      lastLevel: lvl,
+      ts: Date.now()
+    }));
+  } catch (e) {}
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -296,13 +769,97 @@ $('#again').onclick = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   ta.value = '';
   res.classList.remove('on');
+  fuHistory = [];
+  if ($('#fuThread')) $('#fuThread').textContent = '';
   ta.focus();
 };
 
-// Ctrl/Cmd + Enter 提交
-ta.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run();
+async function askFollowup(qText) {
+  const q = (qText || '').trim();
+  if (q.length < 2 || fuBusy || !lastScanResult) return;
+  const thread = $('#fuThread'), inp = $('#fuIn'), btn = $('#fuSend');
+  fuBusy = true; btn.disabled = true; btn.textContent = '分析中…';
+
+  const uDiv = document.createElement('div');
+  uDiv.className = 'fu-msg user';
+  uDiv.textContent = q;
+  thread.appendChild(uDiv);
+  fuHistory.push({ who: 'user', text: q });
+  if (inp) inp.value = '';
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const tk = localStorage.getItem('firstyear.token') || '';
+      if (tk) headers['Authorization'] = 'Bearer ' + tk;
+    } catch (e) {}
+    const r = await fetch('/api/scan/followup', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        text: lastScanText,
+        analysis: { level: lastScanResult.level, score: lastScanResult.score, advice: lastScanResult.advice },
+        question: q,
+        history: fuHistory.slice(-6)
+      })
+    });
+    if (r.status === 401 || r.status === 403) {
+      try { localStorage.removeItem('firstyear.token'); } catch (e) {}
+    }
+    const d = await r.json();
+    const aDiv = document.createElement('div');
+    aDiv.className = 'fu-msg ai';
+    if (!r.ok || !d.ok || !d.result) {
+      aDiv.textContent = (d && d.error) || '暂时没能回复，请稍后重试。';
+    } else {
+      const resData = d.result;
+      const ansP = document.createElement('div');
+      ansP.textContent = resData.answer || '';
+      aDiv.appendChild(ansP);
+      if (resData.action_tip) {
+        const tipP = document.createElement('div');
+        tipP.className = 'fu-tip';
+        tipP.textContent = '关键动作：' + resData.action_tip;
+        aDiv.appendChild(tipP);
+      }
+      fuHistory.push({ who: 'ai', text: resData.answer || '' });
+    }
+    thread.appendChild(aDiv);
+  } catch (e) {
+    const aDiv = document.createElement('div');
+    aDiv.className = 'fu-msg ai';
+    aDiv.textContent = '网络不太稳，请稍后再试。';
+    thread.appendChild(aDiv);
+  } finally {
+    fuBusy = false; btn.disabled = false; btn.textContent = '追问 AI';
+  }
+}
+
+document.querySelectorAll('#fuChips .fu-chip').forEach(ch => {
+  ch.onclick = () => askFollowup(ch.textContent);
 });
+if ($('#fuSend')) {
+  $('#fuSend').onclick = () => askFollowup($('#fuIn').value);
+}
+if ($('#fuIn')) {
+  $('#fuIn').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); askFollowup($('#fuIn').value); }
+  });
+}
+
+(function(){
+  const btn = $('#elderBtn');
+  function apply(on){
+    document.body.classList.toggle('elder-mode', !!on);
+    btn.textContent = on ? '标准字' : '大字版';
+  }
+  try { apply(localStorage.getItem('af.elder') === '1'); } catch (e) {}
+  btn.onclick = () => {
+    const next = !document.body.classList.contains('elder-mode');
+    apply(next);
+    try { localStorage.setItem('af.elder', next ? '1' : '0'); } catch (e) {}
+  };
+})();
 </script>
 </body>
 </html>

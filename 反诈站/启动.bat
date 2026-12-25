@@ -2,6 +2,11 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 set PORT=8020
+if exist ".env" (
+  for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
+    if /i "%%A"=="PORT" if not "%%B"=="" set PORT=%%B
+  )
+)
 set PYEXE=
 
 rem 优先用 py 启动器，避免命中 Microsoft Store 的 python 占位程序

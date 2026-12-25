@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第一年 · 后台</title>
+<title>《别接》· 反诈站后台</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --line:#262b35; --txt:#e8ecf3; --dim:#8b95a7; --hi:#6ea8fe; --bad:#ff6b6b; --good:#4ade80; }
+  :root { --bg:#08090b; --card:#101318; --line:rgba(255,255,255,.08); --txt:#f0f2f5; --dim:#8a8f99; --hi:#2ee6a8; --bad:#ff5d5d; --good:#2ee6a8; --warn:#f5a524; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.6 -apple-system,"Microsoft YaHei",sans-serif; }
   header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
@@ -37,15 +38,22 @@
   .err { color:var(--bad); }
   .testout { margin-top:10px; padding:10px 12px; background:#12151b; border:1px dashed var(--line); border-radius:8px; white-space:pre-wrap; word-break:break-all; }
   .center { text-align:center; padding:60px 20px; color:var(--dim); }
+  .loginbox { max-width:360px; margin:48px auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .loginbox h2 { margin:0 0 8px; font-size:16px; }
+  .loginbox p { margin:0 0 14px; font-size:12.5px; color:var(--dim); }
+  .loginbox input { width:100%; padding:9px 12px; margin-bottom:10px; border-radius:8px; border:1px solid var(--line); background:#0b0d11; color:var(--txt); font:inherit; }
+  .loginbox input:focus { outline:none; border-color:var(--hi); }
+  .tag.mid { color:var(--warn); border-color:rgba(245,165,36,.35); }
 </style>
 </head>
 <body>
 <header>
-  <h1>《第一年》· 后台</h1>
+  <h1>《别接》· 反诈站后台</h1>
   <span class="muted" id="who"></span>
   <span class="sp"></span>
+  <button class="btn" id="btnLogout" style="display:none">退出登录</button>
   <button class="btn" id="refresh">刷新</button>
-  <a class="btn" href="/">回游戏</a>
+  <a class="btn" href="/">回反诈站</a>
 </header>
 
 <div class="wrap" id="app">
@@ -55,7 +63,8 @@
 <script>
 const TOKEN_KEY = 'firstyear.token';
 const token = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const setToken = (t) => { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when = (ts) => ts ? new Date(ts * 1000).toLocaleString('zh-CN', { hour12: false }) : '—';
 
 async function api(path, body) {
@@ -74,18 +83,41 @@ async function api(path, body) {
 }
 
 function needLogin(msg) {
-  document.querySelector('#app').innerHTML =
-    '<div class="center">' + esc(msg) + '<br><br>' +
-    '<a class="btn hi" href="/">去登录</a></div>';
+  document.querySelector('#btnLogout').style.display = 'none';
+  document.querySelector('#who').textContent = '';
+  document.querySelector('#app').innerHTML = `
+    <div class="loginbox">
+      <h2>管理员登录</h2>
+      <p>${esc(msg || '使用 .env 中配置的管理员账号登录')}</p>
+      <input id="admUser" placeholder="管理员账号（默认 admin）" autocomplete="username">
+      <input id="admPass" type="password" placeholder="管理员密码" autocomplete="current-password">
+      <button class="btn hi" id="admLoginBtn" style="width:100%;padding:9px 12px">登录后台</button>
+      <div class="err" id="admErr" style="margin-top:10px;font-size:12.5px"></div>
+    </div>`;
+  const doLogin = async () => {
+    const u = document.querySelector('#admUser').value.trim();
+    const p = document.querySelector('#admPass').value;
+    const errEl = document.querySelector('#admErr');
+    if (!u || !p) { errEl.textContent = '账号和密码都要填'; return; }
+    errEl.textContent = '';
+    const r = await api('/api/login', { username: u, password: p });
+    if (!r.ok) { errEl.textContent = r.data.error || ('登录失败 HTTP ' + r.status); return; }
+    setToken(r.data.token);
+    load();
+  };
+  document.querySelector('#admLoginBtn').onclick = doLogin;
+  document.querySelector('#admPass').onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
+  document.querySelector('#admUser').focus();
 }
 
 async function load() {
-  if (!token()) return needLogin('没登录。先在游戏里注册或登录，再回来这里。');
+  if (!token()) return needLogin('请输入管理员账号与密码登录。');
   const r = await api('/api/admin/overview');
-  if (r.status === 401) return needLogin('登录过期了，回游戏重新登录。');
-  if (r.status === 403) return needLogin('这个账号不是管理员。要进后台，用管理员账号登录。');
+  if (r.status === 401) return needLogin('登录过期了，请重新登录。');
+  if (r.status === 403) return needLogin('当前账号不是管理员，请使用管理员账号登录。');
 
   const d = r.data;
+  document.querySelector('#btnLogout').style.display = 'inline-block';
   document.querySelector('#who').textContent =
     '共 ' + d.total + ' 个账号 · 总调用 ' + d.calls_total + ' 次' + (d.banned ? ' · 封禁 ' + d.banned : '');
 
@@ -112,6 +144,17 @@ async function load() {
       '</tr>';
   }).join('');
 
+  const sc = d.scan_stats || { total: 0, today: 0, high: 0, mid: 0, low: 0, rules_fallback: 0, recent: [] };
+  const lvlTag = (lvl) => lvl === 'high' ? '<span class="tag banned">高风险</span>' : lvl === 'mid' ? '<span class="tag mid">中风险</span>' : '<span class="tag ok">低风险</span>';
+  const scanRows = (sc.recent || []).map((item) => `
+    <tr>
+      <td class="muted">${when(item.ts)}</td>
+      <td>${lvlTag(item.level)}</td>
+      <td class="mono">${item.score}%</td>
+      <td>${item.source === 'llm' ? '<span class="tag ok">大模型</span>' : '<span class="tag">本地规则</span>'}</td>
+      <td class="muted">${item.text_len} 字</td>
+    </tr>`).join('');
+
   document.querySelector('#app').innerHTML = `
     <div class="cards">
       <div class="card"><div class="k">账号总数</div><div class="v">${d.total}</div></div>
@@ -120,6 +163,24 @@ async function load() {
       <div class="card"><div class="k">累计调用</div><div class="v">${d.calls_total}</div></div>
       <div class="card"><div class="k">封禁中</div><div class="v">${d.banned}</div></div>
       <div class="card"><div class="k">服务器共享 key</div><div class="v">${d.server_key ? '有' : '无'}</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>「扫一条」调用统计（脱敏，不存原文）</h2>
+      <div class="cards" style="margin-bottom:12px">
+        <div class="card"><div class="k">累计扫描</div><div class="v">${sc.total}</div></div>
+        <div class="card"><div class="k">今日扫描</div><div class="v">${sc.today}</div></div>
+        <div class="card"><div class="k">高风险</div><div class="v" style="color:var(--bad)">${sc.high}</div></div>
+        <div class="card"><div class="k">中风险</div><div class="v" style="color:var(--warn)">${sc.mid}</div></div>
+        <div class="card"><div class="k">低风险</div><div class="v" style="color:var(--good)">${sc.low}</div></div>
+        <div class="card"><div class="k">离线规则兜底</div><div class="v">${sc.rules_fallback}</div></div>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>时间</th><th>风险等级</th><th>评分</th><th>分析引擎</th><th>消息长度</th></tr></thead>
+          <tbody>${scanRows || '<tr><td colspan="5" class="muted">还没有扫描记录</td></tr>'}</tbody>
+        </table>
+      </div>
     </div>
 
     <div class="panel">
@@ -165,6 +226,11 @@ async function load() {
   });
 }
 
+document.querySelector('#btnLogout').onclick = async () => {
+  await api('/api/logout', {});
+  setToken('');
+  needLogin('已退出管理员登录。');
+};
 document.querySelector('#refresh').onclick = load;
 load();
 </script>

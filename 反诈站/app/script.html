@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>话术解剖 · 别接</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/common.css">
 <style>
-  :root{--bg:#08090b;--bg2:#0d0f13;--line:rgba(255,255,255,.075);--ink:#f5f6f8;--dim:#8a8f99;--dim2:#5f646d;--green:#2ee6a8;--red:#ff4d4d;--amber:#f5a524}
+  :root{--bg:#f5f1e8;--bg2:#fffdf9;--line:rgba(20,19,17,.14);--ink:#141311;--dim:#5d584f;--dim2:#817a6e;--green:#0b6e4f;--red:#d92b2b;--amber:#b8650a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
   .wrap{max-width:900px;margin:0 auto;padding:0 22px}
@@ -56,20 +58,140 @@
   .verdict b{color:var(--green)}
 
   .footnote{margin-top:60px;padding-top:26px;border-top:1px solid var(--line);color:var(--dim2);font-size:12.5px;line-height:1.9}
+
+  /* ---- 掀开底牌：SCAM-OPS 工业化诈骗窝点作战台 ---- */
+  .ops-btn{
+    all:unset;cursor:pointer;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;
+    background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.48);color:#ff948d;transition:.18s;
+  }
+  .ops-btn:hover{background:rgba(255,77,77,.24);color:#fff}
+  .ops-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:14px 18px;border-radius:14px;margin:18px 0 6px;
+    background:linear-gradient(135deg,rgba(255,77,77,.11),rgba(255,77,77,.03));border:1px solid rgba(255,77,77,.35);
+  }
+  .ops-banner p{margin:0;font-size:13.5px;color:#e4c8c6}
+  .ops-hud{
+    display:none;margin:14px 0 26px;padding:14px 18px;border-radius:14px;
+    background:#120508;border:1px solid rgba(255,77,77,.55);
+    box-shadow:0 0 36px -10px rgba(255,77,77,.45);
+    font-family:ui-monospace,Consolas,monospace;
+  }
+  .ops-hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#ff6b6b;font-weight:700;margin-bottom:8px}
+  .ops-crew{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#e0b4b2}
+  .ops-crew span{padding:3px 9px;border-radius:6px;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.28)}
+  .ops-dossier{
+    display:none;margin:0 0 14px;padding:11px 15px;border-radius:12px;
+    background:#15070a;border:1px dashed rgba(255,77,77,.48);font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#f3c4c0;
+  }
+  .ops-cmd{display:none;font-family:ui-monospace,Consolas,monospace}
+  .ops-tech{display:inline-block;padding:2px 8px;border-radius:5px;background:rgba(255,77,77,.2);border:1px solid rgba(255,77,77,.45);color:#ff9c96;font-size:11px;margin-bottom:7px}
+  .ops-gauge{display:flex;align-items:center;gap:8px;font-size:11px;color:#ff9c96;margin-bottom:7px}
+  .ops-gtrack{flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .ops-gfill{height:100%;background:linear-gradient(90deg,#f5a524,#ff4d4d)}
+  .ops-inst{font-size:12.5px;color:#ffd8d6;line-height:1.6}
+
+  body.scam-ops{
+    --bg:#090305;--bg2:#100508;--ink:#f5f6f8;--dim:#b9a4a6;--dim2:#876f72;--line:rgba(255,77,77,.25);--green:#2ee6a8;--red:#ff4d4d;--amber:#f5a524;
+    background:#090305;color:#f5f6f8;
+    background-image:repeating-linear-gradient(0deg,rgba(255,77,77,.025) 0 1px,transparent 1px 3px);
+  }
+  body.scam-ops .ln q{color:#f5f6f8}
+  body.scam-ops .verdict{background:rgba(46,230,168,.08);color:#e8eaee}
+  body.scam-ops .ops-banner{background:rgba(255,77,77,.1);border-color:rgba(255,77,77,.4)}
+  body.scam-ops .ops-banner p{color:#f2d2d0}
+  body.scam-ops nav.jump a{background:#120609;color:#e5d2d4;border-color:rgba(255,77,77,.3)}
+  body.scam-ops .subnav a{background:#120609;color:#d6b8bc;border-color:rgba(255,77,77,.3)}
+  body.scam-ops .subnav a.cur{background:#ff4d4d;color:#fff;border-color:#ff4d4d}
+  body:not(.scam-ops) h1,body:not(.scam-ops) .case-h h2{font-family:var(--font-serif);color:var(--ink)}
+  body:not(.scam-ops) nav.jump a{background:#fffdf9;color:var(--ink);border-color:rgba(20,19,17,.18)}
+  body:not(.scam-ops) .lines{border:1.5px solid rgba(20,19,17,.16);box-shadow:0 12px 28px -22px rgba(20,19,17,.35)}
+  body:not(.scam-ops) .ln q{color:var(--ink)}
+  body:not(.scam-ops) .ln .why{background:#faf7f0;color:#2b2824}
+  body:not(.scam-ops) .verdict{background:#eef8f4;color:#141311}
+  body:not(.scam-ops) .ops-banner{background:#fff4f4;border-color:rgba(217,43,43,.35)}
+  body:not(.scam-ops) .ops-banner p{color:#5c1919}
+  body:not(.scam-ops) .ops-btn{background:var(--red);color:#fffdf9;border-color:var(--red)}
+  body.scam-ops header{background:rgba(16,4,7,.94);border-bottom-color:rgba(255,77,77,.35)}
+  body.scam-ops .ops-btn{background:#ff4d4d;color:#fff;border-color:#ff4d4d;box-shadow:0 0 16px rgba(255,77,77,.45)}
+  body.scam-ops .ops-hud{display:block}
+  body.scam-ops .ops-dossier{display:block}
+  body.scam-ops .lines{border-color:rgba(255,77,77,.4);background:#100508;box-shadow:0 0 30px -15px rgba(255,77,77,.4)}
+  body.scam-ops .ln{border-bottom-color:rgba(255,77,77,.2)}
+  body.scam-ops .ln .why{background:rgba(255,77,77,.06);border-left-color:rgba(255,77,77,.3)}
+  body.scam-ops .ln .why-calm{display:none}
+  body.scam-ops .ln .ops-cmd{display:block}
+  @keyframes glitchFlash{0%{filter:brightness(1.8) saturate(1.8)}50%{transform:translateX(-2px)}100%{filter:none;transform:none}}
+  body.ops-flash{animation:glitchFlash .22s ease-out}
+  .script-hero-art{
+    margin:14px 0 22px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(20,19,17,.16);
+    position:relative;height:190px;background:#f5f1e8;
+    box-shadow:0 12px 28px -22px rgba(20,19,17,.3);
+  }
+  .script-hero-art img{width:100%;height:100%;object-fit:cover;display:block;opacity:1;transition:filter .35s,opacity .35s}
+  .script-hero-art::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(245,241,232,.96) 0%,rgba(245,241,232,.75) 50%,rgba(245,241,232,.14) 100%);
+  }
+  .script-hero-cap{
+    position:absolute;left:22px;bottom:18px;right:22px;z-index:2;
+  }
+  .script-hero-cap b{display:block;font-size:16px;color:#141311;font-family:var(--font-serif);font-weight:800;margin-bottom:3px}
+  .script-hero-cap span{font-size:12.5px;color:#5d584f}
+  body.scam-ops .script-hero-art{border-color:rgba(255,77,77,.55);background:#08090b}
+  body.scam-ops .script-hero-art::after{background:linear-gradient(90deg,rgba(12,4,6,.94) 0%,rgba(12,4,6,.45) 55%,rgba(12,4,6,.85) 100%)}
+  body.scam-ops .script-hero-cap b{color:#fff}
+  body.scam-ops .script-hero-cap span{color:rgba(255,255,255,.82)}
+  body.scam-ops .script-hero-art img{filter:invert(0.92) hue-rotate(180deg) contrast(1.18) saturate(1.4);opacity:.85}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="back" href="/">← 返回</a>
-    <span class="tip">话术拆自公开案例，人名与数字均为虚构</span>
+    <a class="back" href="/">← 首页</a>
+    <nav class="subnav" aria-label="模块切换">
+      <a href="/scan">扫一条</a>
+      <a href="/quiz">认一认</a>
+      <a href="/game">演一次</a>
+      <a href="/script" class="cur">话术解剖</a>
+      <a href="/reverse">骗一次</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="ops-btn" id="opsToggle" type="button" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>掀开底牌：切入诈骗窝点后台</span></button>
+      <button class="elder-btn" id="elderBtn" type="button">大字版</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <h1>一段话拆开看，<br>就没什么神奇的了。</h1>
   <p class="sub">下面五段是这几年最多的五套剧本。左边是他说的原话，右边说明这句话在起什么作用。看完再听到类似的，你会觉得他说话特别慢。</p>
+  <div class="script-hero-art">
+    <img src="/static/assets/editorial-mask.jpg" alt="揭开诈骗画皮与后台指令示意图" loading="lazy">
+    <div class="script-hero-cap">
+      <b>每一句“关心”，背后都有一张工业提词表</b>
+      <span>点击下方「掀开底牌」，立刻把前台话术切换成窝点后台工单</span>
+    </div>
+  </div>
+
+  <div class="ops-banner">
+    <p>想看更猛的？点一下切换，直接撕掉“温柔客服/网恋对象”的画皮，看诈骗窝点后台的工业化提词器。</p>
+    <button class="ops-btn" id="opsToggle2" type="button" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>掀开底牌</span></button>
+  </div>
+
+  <div class="ops-hud" id="opsHud">
+    <div class="ops-hud-top">
+      <span>● REC LIVE // SCAM-OPS v4.2 工业化诈骗作战台</span>
+      <span>流水线协同：在线</span>
+    </div>
+    <div class="ops-crew">
+      <span>[1 引流买料组] 社工库+快递面单</span>→
+      <span>[2 话术攻坚组] 情绪脚本+倒计时</span>→
+      <span>[3 木马/AI技术组] 屏幕共享+换脸拟声</span>→
+      <span>[4 水房洗钱组] USDT+网约车黄金秒分流</span>
+    </div>
+  </div>
 
   <nav class="jump">
     <a href="#c1">冒充客服退款</a>
@@ -152,6 +274,97 @@
 
 <script>
 (function(){
+  const OPS_META = {
+    c1: { dossier: '目标编号 #A-0871 · 预估榨取：¥8,000~50,000 · 部署技术：GOIP改号 + 订单黑产料 + 屏幕共享木马 · 工种：一线话务组',
+          cmds: [
+            ['GOIP改号落地', 22, '[话术指令] 报虚构工号建立机构幻觉，语速放稳'],
+            ['倒计时话术模板', 45, '[话术指令] 制造“今晚12点失效”损失厌恶，压缩核实欲'],
+            ['社工库黑产拼接', 68, '[话术指令] 抛出卡号尾号0341击穿戒心，禁止留白'],
+            ['远控/屏幕共享木马', 86, '[技术组介入] 诱导安装会议软件，同步监听输密操作'],
+            ['短信验证码收割', 98, '[收网指令] 话术包装成“核实身份”，3秒内压出6位数字']
+          ]},
+    c2: { dossier: '目标编号 #B-2094 · 预估榨取：¥3,000~80,000 · 部署技术：群控水军机器人 + 虚假返利后台 · 工种：养猪引流组',
+          cmds: [
+            ['精准弹窗/兼职群引流', 20, '[引流指令] 零门槛“日结”筛出缺钱且戒心低的目标'],
+            ['小额真返利鱼饵', 48, '[财务指令] 先打款22元利润建立真赚钱错觉'],
+            ['群控托号刷屏+沉没成本', 76, '[话术指令] 派群托晒收款图，抛出三连组合大单锁死本金'],
+            ['后台手动改写“卡单”', 97, '[收割指令] 无限索要解冻保证金直到目标彻底掏空']
+          ]},
+    c3: { dossier: '目标编号 #C-9110 · 预估榨取：¥50,000~500,000 · 部署技术：改号软件 + 伪造通缉令生成页 · 工种：冒充公检法专案组',
+          cmds: [
+            ['全套身份证黑产料', 35, '[威慑指令] 精确念出身份证号，瞬间夺取心理主导权'],
+            ['高压恐吓剧本', 62, '[威慑指令] 抛出“洗钱230万”，诱发杏仁核恐慌'],
+            ['社会隔离协议', 85, '[核心指令] 强制“涉密不许告诉家人”，切断外部救援'],
+            ['水房安全账户洗钱', 99, '[收网指令] 诱导脱离家人视线转账或取现黄金寄送']
+          ]},
+    c4: { dossier: '目标编号 #D-5201 · 预估榨取：¥30,000~300,000 · 部署技术：完美人设图库 + 虚假K线后台 · 工种：杀猪盘长线组',
+          cmds: [
+            ['高价值人设筛选', 28, '[养猪指令] 每日早晚问候，筛选孤独且有储蓄目标'],
+            ['不经意露富埋钩', 52, '[话术指令] 轻描淡写提及内部投资收益，绝不急着要钱'],
+            ['后台可控虚假K线', 78, '[技术指令] 让小额试投真盈利可提现，彻底卸下防备'],
+            ['大额充值+税费封盘', 96, '[杀猪指令] 诱导大额充值后锁死后台，索要20%税费']
+          ]},
+    c5: { dossier: '目标编号 #E-AI09 · 预估榨取：¥20,000~100,000 · 部署技术：实时AI换脸 + 声纹克隆 · 工种：AI深伪突击组',
+          cmds: [
+            ['AI 换脸 + 3秒声纹克隆', 60, '[技术指令] 顶着亲友脸和声音开视频，12秒后故意切模糊防露馅'],
+            ['紧急事态压迫', 82, '[话术指令] 用车祸/急事压缩思考时间，催促立刻转款'],
+            ['阻断二次核实', 95, '[隔离指令] 强调“别打电话问别人”，防止目标回拨旧号穿帮']
+          ]}
+  };
+
+  Object.keys(OPS_META).forEach(cid => {
+    const sec = document.getElementById(cid);
+    if (!sec) return;
+    const meta = OPS_META[cid];
+    const dos = document.createElement('div');
+    dos.className = 'ops-dossier';
+    dos.textContent = meta.dossier;
+    const linesBox = sec.querySelector('.lines');
+    sec.insertBefore(dos, linesBox);
+
+    const rows = sec.querySelectorAll('.ln');
+    rows.forEach((row, idx) => {
+      const why = row.querySelector('.why');
+      if (!why) return;
+      const oldHtml = why.innerHTML;
+      const cmd = meta.cmds[idx] || ['话术模板', 70, '[执行指令] 推进下一步收网'];
+      why.innerHTML = `<div class="why-calm">${oldHtml}</div>
+        <div class="ops-cmd">
+          <span class="ops-tech">TECH: ${cmd[0]}</span>
+          <div class="ops-gauge"><span>防线崩塌 ${cmd[1]}%</span><div class="ops-gtrack"><div class="ops-gfill" style="width:${cmd[1]}%"></div></div></div>
+          <div class="ops-inst">${cmd[2]}</div>
+        </div>`;
+    });
+  });
+
+  const btn1 = document.getElementById('opsToggle'), btn2 = document.getElementById('opsToggle2');
+  const setBtnLabel = (btn, txt) => {
+    if (!btn) return;
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = txt; else btn.textContent = txt;
+  };
+  function toggleOps() {
+    const on = document.body.classList.toggle('scam-ops');
+    document.body.classList.add('ops-flash');
+    setTimeout(() => document.body.classList.remove('ops-flash'), 240);
+    setBtnLabel(btn1, on ? '← 返回冷静阅读视角' : '掀开底牌：切入诈骗窝点后台');
+    setBtnLabel(btn2, on ? '← 返回冷静视角' : '掀开底牌');
+  }
+  if (btn1) btn1.onclick = toggleOps;
+  if (btn2) btn2.onclick = toggleOps;
+
+  const eb = document.getElementById('elderBtn');
+  function applyElder(on){
+    document.body.classList.toggle('elder-mode', !!on);
+    if (eb) eb.textContent = on ? '深色版' : '大字版';
+  }
+  try { applyElder(localStorage.getItem('af.elder') === '1'); } catch (e) {}
+  if (eb) eb.onclick = () => {
+    const next = !document.body.classList.contains('elder-mode');
+    applyElder(next);
+    try { localStorage.setItem('af.elder', next ? '1' : '0'); } catch (e) {}
+  };
+
   var marked = false;
   function mark(){
     if (marked) return;

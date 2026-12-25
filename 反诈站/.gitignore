@@ -5,6 +5,7 @@
 
 # 数据库和日志
 data/*.db
+data/.keysecret
 *.db
 server.log
 *.log

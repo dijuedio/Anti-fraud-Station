@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>别接 · 反诈第一课</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/common.css">
 <style>
   :root{
-    --bg:#08090b; --bg2:#0d0f13; --line:rgba(255,255,255,.075);
-    --ink:#f5f6f8; --dim:#8a8f99; --dim2:#5f646d;
-    --green:#2ee6a8; --red:#ff4d4d; --amber:#f5a524;
-    --max:1080px;
+    --bg:#f5f1e8; --bg2:#fffdf9; --line:rgba(20,19,17,.14);
+    --ink:#141311; --dim:#5d584f; --dim2:#817a6e;
+    --green:#0b6e4f; --red:#d92b2b; --amber:#b8650a;
+    --max:1100px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
@@ -26,18 +28,120 @@
   header{
     position:fixed;top:0;left:0;right:0;z-index:50;height:60px;
     display:flex;align-items:center;justify-content:space-between;
-    padding:0 28px;backdrop-filter:blur(14px);
-    background:rgba(8,9,11,.6);border-bottom:1px solid transparent;
+    padding:0 28px;backdrop-filter:blur(16px);
+    background:rgba(8,9,11,.78);border-bottom:1px solid rgba(255,255,255,.06);
     transition:.3s;
   }
-  header.solid{background:rgba(8,9,11,.9);border-bottom-color:var(--line)}
+  header.solid{background:rgba(8,9,11,.94);border-bottom-color:var(--line)}
   .logo{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.02em;text-decoration:none}
-  .logo i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(255,77,77,.15)}
+  .logo-svg{width:22px;height:22px;flex:none;display:block}
+  .art-banner{
+    margin:0 0 28px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    background:var(--bg2);position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;
+  }
+  @media (max-width:780px){ .art-banner{grid-template-columns:1fr} }
+  .art-banner .art-img{position:relative;min-height:210px;height:100%;background:#08090b;overflow:hidden}
+  .art-banner .art-img img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+  .art-banner .art-img::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent 55%,var(--bg2) 100%);
+  }
+  @media (max-width:780px){ .art-banner .art-img::after{background:linear-gradient(180deg,transparent 55%,var(--bg2) 100%)} }
+  .art-banner .art-copy{padding:24px 26px}
+  .art-banner .art-k{font-size:11.5px;letter-spacing:.16em;color:var(--green);margin-bottom:8px;font-weight:600}
+  .art-banner h3{margin:0 0 8px;font-size:20px;line-height:1.35}
+  .art-banner p{margin:0;font-size:13.5px;color:var(--dim);line-height:1.75}
+  .hero-hung{
+    margin-top:14px;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.55;
+    background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.4);color:#c7f7e5;display:none;
+  }
+  .hero-hung.on{display:block;animation:fadein .25s both}
+
+  /* ---- 伪造物证 · 破绽显微镜 ---- */
+  .ev-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .ev-tab{
+    all:unset;cursor:pointer;padding:8px 15px;border-radius:999px;font-size:13px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--dim);transition:.16s;
+  }
+  .ev-tab.on{border-color:rgba(255,77,77,.55);background:rgba(255,77,77,.1);color:#ff9b95;font-weight:600}
+  .ev-stage{
+    display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:stretch;
+  }
+  @media (max-width:860px){ .ev-stage{grid-template-columns:1fr} }
+  .ev-prop{
+    position:relative;border-radius:16px;padding:24px 22px;overflow:hidden;
+    border:1px solid var(--line);background:#12151c;color:#e8eaef;
+  }
+  .ev-doc{
+    background:linear-gradient(165deg,#f6f2e8,#ebe4d3);color:#1d1f24;border-radius:10px;
+    padding:20px 18px;border:1px solid #d5ccb8;position:relative;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+  }
+  .ev-doc-top{
+    text-align:center;color:#b91c1c;font-weight:700;font-size:15px;letter-spacing:.12em;
+    padding-bottom:8px;border-bottom:2.5px solid #b91c1c;margin-bottom:12px;
+  }
+  .ev-doc-no{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#6b7280;margin-bottom:10px}
+  .ev-doc p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#27292e}
+  .ev-doc-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px}
+  .ev-seal{
+    width:72px;height:72px;border:2.5px dashed rgba(185,28,28,.75);border-radius:50%;
+    display:grid;place-items:center;color:rgba(185,28,28,.85);
+    font-size:10.5px;font-weight:700;text-align:center;transform:rotate(-12deg);flex:none;
+  }
+  .ev-card{
+    background:linear-gradient(145deg,#381410,#1f0b09);border:1.5px solid rgba(245,165,36,.65);
+    border-radius:14px;padding:18px;color:#fff4dc;position:relative;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+  }
+  .ev-card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .ev-card-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(245,165,36,.22);color:#ffd27d;font-weight:600}
+  .ev-foil{
+    margin:12px 0;padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:14px;
+    background:repeating-linear-gradient(125deg,#9ca3af 0 8px,#cbd5e1 8px 16px);color:#111827;
+    letter-spacing:.08em;box-shadow:inset 0 2px 6px rgba(0,0,0,.25);
+  }
+  .ev-qr{
+    display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border-radius:10px;
+    background:rgba(0,0,0,.32);font-size:12px;color:#f5d7a3;
+  }
+  .ev-pin{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;vertical-align:middle;margin:0 4px;
+    background:#ff4d4d;color:#fff;font-size:11px;font-weight:700;
+    box-shadow:0 0 0 4px rgba(255,77,77,.28);transition:.16s;
+  }
+  .ev-pin.on{background:#2ee6a8;color:#05140d;box-shadow:0 0 0 5px rgba(46,230,168,.35);transform:scale(1.1)}
+  .ev-readout{
+    background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  }
+  .ev-list{display:flex;flex-direction:column;gap:9px}
+  .ev-item{
+    all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;
+    background:var(--surface-soft);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--dim);transition:.16s;
+  }
+  .ev-item.on{border-color:rgba(255,77,77,.5);background:rgba(255,77,77,.09);color:var(--ink)}
+  .ev-item b{
+    flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,77,77,.2);color:#ff8b84;font-size:11px;margin-top:2px;
+  }
+  .ev-item.on b{background:#ff4d4d;color:#fff}
+  .atlas-more{
+    margin-top:16px;display:flex;justify-content:center;
+  }
+  .atlas-hidden{display:none!important}
+  body.elder-mode .ev-tab.on{color:#b91c1c;background:rgba(200,30,30,.08);border-color:rgba(200,30,30,.45)}
+  body.elder-mode .ev-item.on{color:#11151c;background:rgba(200,30,30,.07)}
   nav{display:flex;gap:26px;font-size:13.5px;color:var(--dim)}
   nav a{text-decoration:none;transition:.2s}
   nav a:hover{color:var(--ink)}
   @media (max-width:1200px){ nav{gap:15px;font-size:12.5px} }
-  @media (max-width:720px){ nav{display:none} }
+  .mnav{display:none;gap:10px;align-items:center;font-size:12.5px}
+  .mnav a,.mnav button{all:unset;cursor:pointer;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .mnav .emg{color:#ff8b84;border-color:rgba(255,77,77,.35)}
+  .mnav .hot{color:var(--green);border-color:rgba(46,230,168,.35)}
+  @media (max-width:720px){ nav{display:none} .mnav{display:flex} header{padding:0 16px} }
 
   /* ---------- 首屏 ---------- */
   .hero{padding:150px 0 90px;position:relative;overflow:hidden}
@@ -45,33 +149,77 @@
     content:"";position:absolute;left:50%;top:-260px;width:900px;height:600px;transform:translateX(-50%);
     background:radial-gradient(circle,rgba(46,230,168,.10),transparent 65%);pointer-events:none;
   }
-  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;position:relative}
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:24px 24px;
+    mask-image:radial-gradient(ellipse 75% 65% at 50% 35%,#000 30%,transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 35%,#000 30%,transparent 80%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;position:relative;z-index:1}
+  .hero-grid > div{min-width:0}
   @media (max-width:860px){
-    .hero{padding:84px 0 20px}
-    .hero-grid{grid-template-columns:1fr;gap:38px}
-    .hero .phone{width:230px;height:296px;border-radius:26px}
-    .callview{padding:20px 16px}
-    .callview .num{font-size:20px;margin:10px 0 3px}
-    .ring{width:54px;height:54px;font-size:22px;margin-top:14px}
-    .callview .hint{font-size:10px;line-height:1.5;margin-top:10px}
-    .callview .hint{font-size:10.5px}
+    .hero{padding:88px 0 36px}
+    .hero-grid{grid-template-columns:1fr;gap:32px}
+    .hero .phone{width:250px;height:auto;min-height:360px;border-radius:30px}
+    .callview{padding:20px 16px;min-height:330px}
+    .callview .num{font-size:21px;margin:10px 0 3px}
+    .ring{width:56px;height:56px;font-size:22px;margin-top:16px}
+    .callview .hint{font-size:10.5px;line-height:1.5;margin-top:16px}
     .orb{width:48px;height:48px}
     .orb svg{width:20px;height:20px}
   }
 
   .eyebrow{
     display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;
-    color:var(--green);border:1px solid rgba(46,230,168,.3);border-radius:30px;padding:5px 13px;
+    color:var(--green);border:1px solid rgba(46,230,168,.38);border-radius:30px;padding:6px 14px;
+    background:rgba(46,230,168,.08);box-shadow:0 0 24px -10px rgba(46,230,168,.65);
+  }
+  .eyebrow i{
+    width:7px;height:7px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 10px var(--green);animation:aiLedPulse 1.8s infinite;
   }
   h1{
-    font-size:clamp(34px,4.6vw,58px);line-height:1.18;letter-spacing:-.01em;
-    margin:22px 0 20px;font-weight:700;
+    font-size:clamp(36px,4.8vw,62px);line-height:1.15;letter-spacing:-.02em;
+    margin:22px 0 20px;font-weight:800;
+    background:linear-gradient(180deg,#ffffff 0%,#cfd8e3 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   }
-  h1 em{font-style:normal;color:var(--green)}
-  .hero p.lead{color:var(--dim);font-size:16.5px;max-width:34em;margin:0 0 30px}
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(120deg,#2ee6a8 0%,#7bfad0 55%,#2ee6a8 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 22px rgba(46,230,168,.28));
+  }
+  .hero-ai-strip{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;
+  }
+  @media (max-width:640px){ .hero-ai-strip{grid-template-columns:1fr} }
+  .hero-ai-chip{
+    display:flex;flex-direction:column;gap:3px;text-decoration:none;
+    padding:12px 14px;border-radius:14px;
+    background:linear-gradient(160deg,rgba(18,24,33,.82),rgba(10,13,18,.86));
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  .hero-ai-chip:hover{
+    transform:translateY(-2px);border-color:rgba(46,230,168,.55);
+    box-shadow:0 14px 30px -20px rgba(46,230,168,.65),inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .hero-ai-chip span{
+    font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.1em;color:var(--green);
+  }
+  .hero-ai-chip b{font-size:13.5px;color:#f3f6fa;font-weight:600}
+  .hero-ai-chip small{font-size:11.5px;color:var(--dim);line-height:1.45}
+  body.elder-mode h1{background:none;-webkit-text-fill-color:#11151c;color:#11151c}
+  body.elder-mode h1 em{background:none;-webkit-text-fill-color:#0a7d56;color:#0a7d56;filter:none}
+  body.elder-mode .hero-ai-chip{background:#fff;border-color:rgba(0,0,0,.14);box-shadow:none}
+  body.elder-mode .hero-ai-chip b{color:#11151c}
+  .hero p.lead{color:var(--dim);font-size:16.5px;max-width:100%;overflow-wrap:break-word;margin:0 0 30px}
   .cta-row{display:flex;gap:12px;flex-wrap:wrap}
   .btn{
-    all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;
+    all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;
     padding:13px 22px;border-radius:12px;font-size:14.5px;transition:.2s;
   }
   .btn.primary{background:var(--green);color:#04120c;font-weight:600}
@@ -79,13 +227,46 @@
   .btn.ghost{border:1px solid var(--line);color:#d6d9de}
   .btn.ghost:hover{background:rgba(255,255,255,.05)}
 
-  /* 手机 */
-  .phone{
-    width:298px;height:600px;margin:0 auto;border-radius:38px;background:#111318;
-    box-shadow:0 0 0 9px #191b21,0 40px 90px rgba(0,0,0,.75);position:relative;overflow:hidden;
+  /* 手机与雷达光环背景 */
+  .hero-phone-wrap{position:relative;display:flex;justify-content:center;align-items:center}
+  .hero-radar-bg{
+    position:absolute;width:440px;height:440px;border-radius:50%;pointer-events:none;
+    border:1px dashed rgba(46,230,168,.16);
+    box-shadow:0 0 0 46px rgba(46,230,168,.025), inset 0 0 60px rgba(46,230,168,.04);
+    animation:radarSpin 36s linear infinite;
   }
-  .phone .bar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;color:#b9bdc6}
-  .callview{padding:26px 22px;text-align:center;height:calc(100% - 30px);display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 70% at 50% 0%,#1b2530,#0c0e12 60%)}
+  .hero-radar-bg::before{
+    content:"";position:absolute;inset:48px;border-radius:50%;
+    border:1px solid rgba(255,77,77,.14);
+  }
+  @keyframes radarSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .phone{
+    width:298px;height:600px;margin:0 auto;border-radius:42px;
+    background:linear-gradient(145deg,#2d3139 0%,#111317 45%,#050608 100%);
+    padding:9px;
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 40px 90px rgba(0,0,0,.8);
+    position:relative;overflow:hidden;z-index:2;
+  }
+  .phone-inner{
+    width:100%;height:100%;border-radius:34px;overflow:hidden;background:#0c0e12;
+    position:relative;display:flex;flex-direction:column;
+  }
+  .hero-island{
+    position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:88px;height:22px;border-radius:14px;background:#040507;z-index:10;
+    display:flex;align-items:center;justify-content:flex-end;padding:0 8px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .hero-island i{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#304868,#0b1018 70%)}
+  .phone .bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:11px;color:#cfd4dc;flex:none}
+  .callview{padding:22px 20px;text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 70% at 50% 0%,#1b2530,#0c0e12 62%)}
+  .sig-monitor{
+    display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:999px;
+    background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.35);
+    font-size:10.5px;color:#ff9c96;letter-spacing:.04em;
+  }
+  .sig-monitor i{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulseDot 1s infinite}
+  @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
   .callview .tag{font-size:11px;letter-spacing:.3em;color:var(--dim2)}
   .callview .num{font-size:25px;font-weight:600;margin:12px 0 4px;letter-spacing:.02em}
   .callview .loc{font-size:12px;color:var(--amber)}
@@ -111,33 +292,97 @@
   .sec-head p{color:var(--dim);margin:0;max-width:40em;font-size:15.5px}
 
   /* ---------- 数字 ---------- */
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:transparent;border:none;border-radius:0;overflow:visible;
+  }
   @media (max-width:720px){ .stats{grid-template-columns:1fr} }
-  .stat{background:var(--bg2);padding:30px 26px}
-  .stat b{display:block;font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .stat b i{font-style:normal;font-size:15px;color:var(--dim);margin-left:5px;font-weight:400}
+  .stat{
+    background:linear-gradient(165deg,rgba(18,24,33,.82),rgba(11,14,20,.88));
+    border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:28px 26px;
+    position:relative;overflow:hidden;
+    box-shadow:0 18px 42px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .stat::before{
+    content:"";position:absolute;left:24px;right:24px;top:0;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(46,230,168,.65),transparent);
+  }
+  .stat b{
+    display:block;font-size:clamp(32px,4.2vw,48px);font-weight:800;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#ffffff 0%,#b8f5de 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .stat b i{
+    font-style:normal;font-size:15px;color:var(--dim);margin-left:6px;font-weight:500;
+    -webkit-text-fill-color:var(--dim);
+  }
+  body.elder-mode .stat{background:#fff;border-color:rgba(0,0,0,.14);box-shadow:none}
+  body.elder-mode .stat b{background:none;-webkit-text-fill-color:#0a7d56;color:#0a7d56}
+  body.elder-mode .stat b i{-webkit-text-fill-color:#3f4754}
   .stat>span{display:block;color:var(--dim);font-size:13.5px;margin-top:8px;line-height:1.6}
   /* 数字本体（.stat b 内）不许被上面的说明文字规则波及，否则单位会被挤到下一行 */
   .stat b span{display:inline;color:inherit;font-size:inherit;font-weight:inherit;margin-top:0;line-height:inherit}
   .stat.src{display:flex;align-items:center;color:var(--dim2);font-size:12px}
 
   /* ---------- 五步结构 ---------- */
-  .chain{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative}
+  .chain{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative}
   @media (max-width:900px){ .chain{grid-template-columns:1fr 1fr} }
   @media (max-width:520px){ .chain{grid-template-columns:1fr} }
   .step{
-    background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px 18px;position:relative;transition:.25s;
+    background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px 18px;position:relative;transition:.25s;cursor:pointer;
   }
   .step:hover{border-color:rgba(46,230,168,.35);transform:translateY(-3px)}
+  .step.active{border-color:var(--green);background:rgba(46,230,168,.06);box-shadow:0 0 24px -12px rgba(46,230,168,.45)}
+  .step.last.active{border-color:var(--red);background:rgba(255,77,77,.08)}
+
+  .pipe-detail{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;
+  }
+  @media (max-width:820px){ .pipe-detail{grid-template-columns:1fr} }
+  .pipe-col{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+  .pipe-col .pk{font-size:11.5px;letter-spacing:.08em;color:var(--green);margin-bottom:6px;font-weight:600}
+  .pipe-col.tech .pk{color:#ff8b84}
+  .pipe-col.psy .pk{color:var(--amber)}
+  .pipe-col p{margin:0;font-size:13.5px;line-height:1.7;color:#d6dce2}
+
+  .leak-lab{
+    margin-top:18px;padding:18px 20px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);
+  }
+  .leak-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .leak-head b{font-size:14.5px}
+  .leak-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .lchip{
+    all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:12.5px;
+    border:1px solid var(--line);color:var(--dim);background:rgba(255,255,255,.02);transition:.15s;
+  }
+  .lchip:hover{border-color:rgba(255,255,255,.2);color:var(--ink)}
+  .lchip.on{border-color:rgba(255,77,77,.55);background:rgba(255,77,77,.12);color:#ffb4ae;font-weight:600}
+  .leak-dossier{
+    padding:14px 16px;border-radius:12px;background:#12080a;border:1px dashed rgba(255,77,77,.42);
+    font-size:13px;line-height:1.75;color:#e7d5d4;
+  }
+  .leak-dossier .ld-top{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#ff8b84;margin-bottom:6px;font-weight:600}
+  .leak-dossier .ld-line{margin-top:6px;color:#cfd3da}
+  body.elder-mode .pipe-col{background:#f4f6f9}
+  body.elder-mode .pipe-col p{color:#1f2733}
+  body.elder-mode .leak-dossier{background:#fff5f5;color:#3b1212;border-color:rgba(200,30,30,.45)}
+  body.elder-mode .leak-dossier .ld-line{color:#3b1212}
+  @media (min-width:901px){
+    .step:not(.last)::after{
+      content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);
+      color:var(--dim2);font-size:13px;z-index:2;pointer-events:none;
+    }
+  }
   .step .n{font-size:11px;color:var(--dim2);letter-spacing:.2em}
   .step b{display:block;margin:10px 0 8px;font-size:16.5px}
   .step p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.65}
+  .step.last{border-color:rgba(255,77,77,.35);box-shadow:0 0 28px -12px rgba(255,77,77,.4)}
   .step.last b{color:var(--red)}
 
   /* ---------- 十类 ---------- */
-  .types{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  @media (max-width:900px){ .types{grid-template-columns:1fr 1fr} }
-  @media (max-width:600px){ .types{grid-template-columns:1fr} }
+  .types{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media (max-width:680px){ .types{grid-template-columns:1fr} }
   .type{
     background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px 20px;
     cursor:pointer;transition:.22s;position:relative;
@@ -273,22 +518,45 @@
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
   .reveal.in{opacity:1;transform:none}
 
-  /* ---- 四个入口 ---- */
+  /* ---- Bento 错落入口矩阵 ---- */
   .navhot{color:var(--green)!important;position:relative}
   #try{padding:96px 0 30px}
-  .grid4{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+  .grid4{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:34px}
   @media (max-width:920px){ .grid4{grid-template-columns:1fr 1fr} }
   @media (max-width:560px){ .grid4{grid-template-columns:1fr} }
   .mod{
-    display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--bg2);
-    border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:.2s;
+    grid-column:span 4;
+    display:flex;flex-direction:column;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+    background:linear-gradient(165deg,rgba(18,24,33,.84),rgba(11,14,20,.9));
+    border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px 22px;
+    box-shadow:0 18px 44px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07);
+    transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
   }
-  .mod:hover{border-color:rgba(46,230,168,.45);transform:translateY(-2px)}
-  .mod .mn{font-size:11px;letter-spacing:.18em;color:var(--dim2);margin-bottom:14px}
-  .mod b{display:block;font-size:17px;margin-bottom:9px;letter-spacing:-.01em}
-  .mod p{margin:0 0 16px;flex:1;font-size:13.5px;color:var(--dim);line-height:1.72}
-  .mod .go{font-size:13px;color:var(--green)}
-  .mod.hot{border-color:rgba(46,230,168,.3);background:linear-gradient(180deg,rgba(46,230,168,.07),var(--bg2))}
+  .mod.bento-wide{grid-column:span 7;background:linear-gradient(145deg,rgba(14,32,27,.86),rgba(11,15,21,.92));border-color:rgba(46,230,168,.28)}
+  .mod.bento-med{grid-column:span 5}
+  .mod.bento-full{grid-column:span 12;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 26px}
+  .mod.bento-full p{margin:0!important;flex:1;min-width:220px}
+  @media (max-width:920px){ .mod,.mod.bento-wide,.mod.bento-med{grid-column:span 1} .mod.bento-full{grid-column:span 2;flex-direction:column;align-items:flex-start} }
+  @media (max-width:560px){ .mod.bento-full{grid-column:span 1} }
+  .mod:hover{border-color:rgba(46,230,168,.58);transform:translateY(-3px);box-shadow:0 24px 50px -28px rgba(46,230,168,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .mod-ic-wrap{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.26);
+  }
+  .mod-ic{width:20px;height:20px;color:var(--green);margin:0;opacity:1}
+  .mod-tag{
+    font-family:ui-monospace,Consolas,monospace;font-size:10.5px;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(46,230,168,.36);color:#8bf7d0;background:rgba(46,230,168,.09);letter-spacing:.04em;
+  }
+  .mod .mn{font-size:11px;letter-spacing:.18em;color:var(--dim2);margin-bottom:6px;font-family:ui-monospace,Consolas,monospace}
+  .mod b{display:block;font-size:19px;margin-bottom:9px;letter-spacing:-.01em}
+  .mod p{margin:0 0 18px;flex:1;font-size:13.5px;color:var(--dim);line-height:1.72}
+  .mod .go{font-size:13px;color:var(--green);font-weight:600}
+  .mod.hot{border-color:rgba(46,230,168,.38);background:linear-gradient(155deg,rgba(14,34,29,.88),rgba(12,15,21,.92))}
+  body.elder-mode .mod,body.elder-mode .mod.bento-wide,body.elder-mode .mod.hot{background:#fff;border-color:rgba(0,0,0,.14);box-shadow:none}
+  body.elder-mode .mod-ic-wrap{background:rgba(10,125,86,.09);border-color:rgba(10,125,86,.26)}
+  body.elder-mode .mod-tag{color:#065f46;border-color:rgba(10,125,86,.35);background:rgba(10,125,86,.08)}
 
   /* ---- 第五张：混进来的诱饵 ---- */
   .baitcard.locked{
@@ -302,12 +570,11 @@
   .baitcard.locked:hover{border-color:rgba(245,165,36,.6)!important;transform:translateY(-2px)}
   .baitcard.locked::after{display:none}
   .baitcard.shake{animation:shake .4s}
-  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 
   .baitcard.claimed{
     background:linear-gradient(155deg,#07231a 0%,#06170f 60%,#082019 100%)!important;
     border-color:rgba(46,230,168,.6)!important;box-shadow:0 8px 30px -14px rgba(46,230,168,.4);
-    cursor:default;
+    cursor:pointer;
   }
   .baitcard.claimed::after{display:none}
   .baitcard.claimed .mn{color:var(--green)!important}
@@ -334,70 +601,398 @@
   @keyframes sheen{0%,55%{transform:translateX(-30%)}100%{transform:translateX(30%)}}
   @media (prefers-reduced-motion:reduce){ .baitcard::after{animation:none} }
 
-  .baitcard.caught{
-    background:linear-gradient(155deg,#2a0d0d 0%,#150808 60%,#1e0a0a 100%)!important;
-    border-color:rgba(255,77,77,.8)!important;
-    box-shadow:0 0 0 1px rgba(255,77,77,.15),0 10px 40px -12px rgba(255,77,77,.5);
-    cursor:default;
+  /* ---- 图标、急救按钮、护盾区 ---- */
+  .mod-ic{width:20px;height:20px;color:var(--green);margin-bottom:10px;opacity:.9}
+  .act-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .act-ic{width:22px;height:22px;color:var(--green);opacity:.85}
+  .btn.danger{border:1px solid rgba(255,77,77,.48);background:rgba(255,77,77,.09);color:#ffb4ae;font-weight:600}
+  .btn.danger:hover{background:rgba(255,77,77,.16);border-color:rgba(255,77,77,.75)}
+
+  .emg-card{
+    width:min(580px,92vw);max-height:88vh;overflow:auto;background:#0d0f14;border:1px solid rgba(255,77,77,.35);
+    border-radius:20px;padding:24px 22px;box-shadow:0 24px 80px rgba(0,0,0,.8);
   }
-  .baitcard.caught::after{display:none}
-  .baitcard.caught .mn{color:#ff8b84!important}
-  .baitcard.caught b{color:#fff!important}
-  .baitcard.caught p{color:#c9b0ae!important}
-  .baitcard.caught .go{color:#ff8b84!important;text-decoration:underline;text-underline-offset:3px}
+  .emg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .emg-head h3{margin:0;font-size:20px;color:#fff}
+  .emg-prog{font-size:12.5px;color:var(--green);margin-bottom:14px}
+  .emg-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+  .emg-item{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;
+    background:#131720;border:1px solid var(--line);cursor:pointer;font-size:13.5px;line-height:1.6;color:#dfe2e7;
+  }
+  .emg-item input{margin-top:4px;accent-color:var(--green);flex:none}
+  .emg-item.done{border-color:rgba(46,230,168,.38);background:rgba(46,230,168,.06);color:#a7d8c5}
+
+  #shield{padding:46px 0 96px;border-top:1px solid var(--line)}
+  .shield-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  @media (max-width:860px){ .shield-grid{grid-template-columns:1fr} }
+  .scard{
+    background:linear-gradient(165deg,rgba(18,24,33,.84),rgba(11,14,20,.9));
+    border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;
+    box-shadow:0 20px 48px -32px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  body.elder-mode .scard{background:#fff;border-color:rgba(0,0,0,.14);box-shadow:none}
+  .scard h3{margin:0 0 6px;font-size:18px}
+  .scard .sub{margin:0 0 16px;font-size:13px;color:var(--dim)}
+  .radar-wrap{display:flex;justify-content:center;margin:4px 0 14px}
+  .radar-tip{padding:11px 13px;border-radius:10px;background:rgba(46,230,168,.07);border-left:2px solid var(--green);font-size:13px;color:#d6dce2;line-height:1.65;margin-top:auto}
+  .strip{font-size:12px;color:var(--dim2);margin-top:10px}
+  .finput{
+    width:100%;padding:9px 12px;margin-bottom:9px;border-radius:10px;border:1px solid var(--line);
+    background:#090b0f;color:var(--ink);font:13.5px/1.5 inherit;
+  }
+  .finput:focus{outline:none;border-color:rgba(46,230,168,.5)}
+  .fam-prev{
+    padding:14px 15px;border-radius:12px;background:#12171e;border:1px solid rgba(46,230,168,.28);
+    margin:6px 0 14px;font-size:13px;line-height:1.65;color:#e5e8ed;
+  }
+  .fam-prev b{color:var(--amber)}
+
+  /* ---- 反诈图鉴 3-Tab 合并 & 大字关怀模式 ---- */
+  .atlas-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .atab{
+    all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font-size:13.5px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--dim);transition:.16s;
+  }
+  .atab:hover{color:var(--ink);border-color:rgba(255,255,255,.18)}
+  .atab.on{border-color:rgba(46,230,168,.55);background:rgba(46,230,168,.1);color:var(--green);font-weight:600}
+  .atlas-pane{display:none}
+  .atlas-pane.on{display:block;animation:fadein .25s both}
+  .rbadge{
+    display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;margin-bottom:12px;
+    background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.38);color:var(--green);font-size:12.5px;font-weight:600;
+    width:fit-content;
+  }
+  .rbadge.on{display:inline-flex}
+  .elder-btn{
+    all:unset;cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+    color:var(--ink);font-size:12.5px;transition:.16s;
+  }
+  .elder-btn:hover{border-color:var(--green);color:var(--green)}
+
+  body.elder-mode{
+    --bg:#f8f6f0; --bg2:#ffffff; --line:rgba(0,0,0,.14);
+    --ink:#11151c; --dim:#3f4754; --dim2:#5d6675;
+    --green:#0a7d56; --red:#c81e1e; --amber:#b45309;
+    font-size:19px; line-height:1.85;
+  }
+  body.elder-mode header{background:rgba(248,246,240,.94)}
+  body.elder-mode header.solid{background:rgba(248,246,240,.98)}
+  body.elder-mode .btn.primary{color:#fff}
+  body.elder-mode .btn.ghost{color:var(--ink);border-color:rgba(0,0,0,.22)}
+  body.elder-mode .btn.danger{color:#991b1b;background:rgba(200,30,30,.08);border-color:rgba(200,30,30,.4)}
+  body.elder-mode .type:hover{background:#f3f5f8}
+  body.elder-mode .type .tell, body.elder-mode .age .tell, body.elder-mode .mean .tell,
+  body.elder-mode .radar-tip{color:#1b2430;background:rgba(10,125,86,.08)}
+  body.elder-mode .age li, body.elder-mode .rule p{color:#1f2733}
+  body.elder-mode .line .why b{color:#b45309}
+  body.elder-mode .finput{background:#f2f4f7;color:#11151c}
+  body.elder-mode .fam-prev{background:#eef3f0;color:#11151c}
+  body.elder-mode .emg-card{background:#fff;color:#11151c}
+  body.elder-mode .emg-head h3{color:#11151c}
+  body.elder-mode .emg-item{background:#f4f6f9;color:#11151c}
+  body.elder-mode .elder-btn{border-color:rgba(10,125,86,.5);color:var(--green);background:rgba(10,125,86,.08)}
+  body.elder-mode .phone, body.elder-mode .modal .phone{color:#f5f6f8}
+  body.elder-mode .phone .callview .hint, body.elder-mode .callui .from{color:#9aa2b1}
+
+  .leak-ai-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .leak-roles{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .lrole{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:var(--bg);transition:.15s}
+  .lrole.on{border-color:rgba(46,230,168,.55);color:var(--green);background:rgba(46,230,168,.1)}
+  .leak-quote{margin:10px 0;padding:12px 14px;border-radius:11px;background:rgba(255,77,77,.07);border-left:2px solid var(--red);font-size:14px;line-height:1.7;color:#ffe6e4}
+  .leak-td{display:grid;gap:8px;margin-top:10px}
+  .leak-td-item{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13px;line-height:1.6}
+  .leak-td-item b{color:var(--amber);margin-right:6px}
+  .leak-counter{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(46,230,168,.08);border-left:2px solid var(--green);font-size:13px;line-height:1.65;color:#d6eee5}
+  .diag-list{margin:10px 0;padding-left:18px;font-size:13px;line-height:1.75;color:#d6dce2}
+  .diag-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  body.elder-mode .lrole{background:#fff;color:#3f4754;border-color:rgba(0,0,0,.15)}
+  body.elder-mode .lrole.on{color:#0a7d56;border-color:rgba(10,125,86,.5);background:rgba(10,125,86,.08)}
+  body.elder-mode .leak-quote{color:#7f1d1d;background:rgba(200,30,30,.07)}
+  body.elder-mode .leak-td-item{background:#f8f9fb;color:#1f2733}
+  body.elder-mode .leak-counter{color:#113e2d;background:rgba(10,125,86,.09)}
+  body.elder-mode .diag-list{color:#1f2733}
+  /* ============== 杂志特稿浅色画报风精修 ============== */
+  header{background:rgba(245,241,232,.92)!important;border-bottom:1.5px solid rgba(20,19,17,.14)!important}
+  header.solid{background:rgba(245,241,232,.98)!important}
+  .logo{font-family:var(--font-serif);font-size:19px;font-weight:800;color:var(--ink)}
+  .navhot{color:var(--red)!important;font-weight:700}
+  .mnav a,.mnav button{border-color:rgba(20,19,17,.18);color:var(--ink);background:#fffdf9}
+
+  .masthead{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:10px 0 14px;margin-bottom:28px;
+    border-top:2px solid var(--ink);border-bottom:1px solid rgba(20,19,17,.22);
+    font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;color:var(--dim);
+  }
+  .masthead b{color:var(--red);font-weight:700}
+  .hero{padding:92px 0 78px}
+  .hero::before,.hero::after{display:none}
+  .eyebrow{
+    color:var(--red);border-color:rgba(217,43,43,.35);background:rgba(217,43,43,.07);box-shadow:none;font-weight:700;
+  }
+  .eyebrow i{background:var(--red);box-shadow:none}
+  h1{
+    font-family:var(--font-serif);font-size:clamp(36px,4.3vw,58px);line-height:1.16;letter-spacing:-.02em;
+    background:none!important;-webkit-text-fill-color:var(--ink)!important;color:var(--ink)!important;
+  }
+  h1 em{
+    background:none!important;-webkit-text-fill-color:var(--red)!important;color:var(--red)!important;
+    filter:none!important;border-bottom:4px solid rgba(217,43,43,.28);padding-bottom:2px;
+  }
+  .sec-head h2,.art-banner h3,.scard h3,.mod b,.type h3,.age .nm{font-family:var(--font-serif);color:var(--ink)}
+  .sec-head .k{color:var(--green);font-weight:700}
+  .btn.primary{background:var(--ink);color:#fffdf9;font-weight:700}
+  .btn.primary:hover{background:#262420;box-shadow:0 12px 28px -12px rgba(20,19,17,.55)}
+  .btn.ghost{border:1.5px solid rgba(20,19,17,.25);color:var(--ink);background:#fffdf9;font-weight:600}
+  .btn.ghost:hover{background:#ede7da;border-color:var(--ink)}
+  .btn.danger{border:1.5px solid rgba(217,43,43,.45);background:rgba(217,43,43,.08);color:var(--red)}
+  .btn.danger:hover{background:rgba(217,43,43,.15)}
+
+  .hero-ai-chip{
+    background:#fffdf9;border:1.5px solid rgba(20,19,17,.15);box-shadow:0 6px 18px -14px rgba(20,19,17,.35);
+  }
+  .hero-ai-chip:hover{border-color:var(--ink);box-shadow:0 12px 24px -16px rgba(20,19,17,.45)}
+  .hero-ai-chip span{color:var(--red);font-weight:700}
+  .hero-ai-chip b{color:var(--ink)}
+  .hero-ai-chip small{color:var(--dim)}
+
+  .hero-radar-bg{border-color:rgba(20,19,17,.14);box-shadow:0 0 0 42px rgba(217,43,43,.03)}
+  .hero-radar-bg::before{border-color:rgba(217,43,43,.22)}
+  .phone,.modal .phone{
+    background:linear-gradient(145deg,#eee8dc 0%,#d2cab9 48%,#b7ae9c 100%);
+    color:var(--ink);
+    box-shadow:0 0 0 1px rgba(20,19,17,.18),0 30px 64px -22px rgba(20,19,17,.28),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .phone-inner{background:#faf7f0}
+  .phone .bar{color:#2c2a26;font-weight:600}
+  .callview{background:radial-gradient(120% 70% at 50% 0%,#fffdf9 0%,#f5f0e5 65%,#ece5d7 100%)}
+  .phone .callview .tag{color:var(--dim2);font-weight:600}
+  .phone .callview .num{color:var(--ink);font-family:var(--font-serif);font-weight:800}
+  .phone .callview .loc{color:var(--amber);font-weight:600}
+  .phone .sig-monitor{background:rgba(217,43,43,.1);border-color:rgba(217,43,43,.35);color:var(--red);font-weight:600}
+  .phone .ring{background:#ebe5d8;color:#6e685d;box-shadow:inset 0 1px 3px rgba(20,19,17,.08)}
+  .phone .ring::after{border-color:rgba(217,43,43,.38)}
+  .phone .callview .hint{color:var(--dim)}
+  .phone .hero-hung{background:#eef8f4;border-color:rgba(11,110,79,.4);color:#0b4d37}
+  .phone .orb.no{background:var(--red);box-shadow:0 8px 20px -8px rgba(217,43,43,.55)}
+  .phone .orb.yes{background:var(--green);box-shadow:0 8px 20px -8px rgba(11,110,79,.55)}
+  .modal{background:rgba(20,19,17,.72);backdrop-filter:blur(10px)}
+  .callui{background:radial-gradient(120% 70% at 50% 0%,#fffdf9 0%,#f5f0e5 65%,#ece5d7 100%);color:var(--ink)}
+  .callui .from{color:var(--dim2)}
+  .callui .who{color:var(--ink);font-family:var(--font-serif)}
+  .callui .where{color:var(--amber)}
+  .callui .ava{background:#ebe5d8;color:#6e685d}
+  .callui .ava::after{border-color:rgba(11,110,79,.4)}
+  .callui .timer{color:var(--dim)}
+  .subs p{background:rgba(20,19,17,.06);color:var(--ink)}
+  .subs p.key{background:rgba(217,43,43,.12);color:#8a1212;font-weight:600}
+  .ch{background:#fffdf9;border:1px solid rgba(20,19,17,.16);color:var(--ink);font-weight:500}
+  .ch:hover{background:#f2ece0}
+  .ch.bad{background:#fff1f1;border-color:rgba(217,43,43,.45);color:#991b1b}
+  .robbed{color:#fffdf9}
+  body.elder-mode .phone, body.elder-mode .modal .phone{color:var(--ink)}
+  body.elder-mode .phone .callview .hint, body.elder-mode .callui .from{color:var(--dim)}
+  .art-banner .art-img{background:#f5f1e8}
+  .art-banner .art-img img{opacity:1}
+
+  .art-banner{
+    background:#fffdf9;border:1.5px solid rgba(20,19,17,.16);
+    box-shadow:0 16px 38px -28px rgba(20,19,17,.35);
+  }
+  .art-banner .art-img::after{background:linear-gradient(90deg,transparent 62%,#fffdf9 100%)}
+  @media (max-width:780px){ .art-banner .art-img::after{background:linear-gradient(180deg,transparent 62%,#fffdf9 100%)} }
+  .art-banner .art-k{color:var(--red)}
+
+  .stat{
+    background:#fffdf9;border:1.5px solid rgba(20,19,17,.15);box-shadow:0 12px 28px -24px rgba(20,19,17,.35);
+  }
+  .stat::before{background:linear-gradient(90deg,var(--red),var(--green))}
+  .stat b{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);font-family:var(--font-serif)}
+  .stat b i{-webkit-text-fill-color:var(--red);color:var(--red);font-weight:700}
+
+  .step,.pipe-detail,.leak-lab,.type,.age,.mean,.rule,.act,.scard,.ev-readout{
+    background:#fffdf9;border-color:rgba(20,19,17,.15);box-shadow:0 10px 26px -22px rgba(20,19,17,.3);
+  }
+  .step.active{border-color:var(--green);background:rgba(11,110,79,.06);box-shadow:none}
+  .step.last.active{border-color:var(--red);background:rgba(217,43,43,.07)}
+  .pipe-col{background:#f7f3ea;border-color:rgba(20,19,17,.12)}
+  .pipe-col p,.age li,.rule p,.type .tell,.age .tell,.mean .tell,.radar-tip,.leak-td-item,.diag-list{color:#262420}
+  .pipe-col.tech .pk{color:var(--red)}
+  .lchip,.lrole,.atab,.ev-tab{background:#fffdf9;border-color:rgba(20,19,17,.18);color:var(--dim)}
+  .lchip.on,.ev-tab.on{border-color:var(--red);background:rgba(217,43,43,.09);color:var(--red)}
+  .lrole.on,.atab.on{border-color:var(--green);background:rgba(11,110,79,.1);color:var(--green)}
+  .leak-dossier{background:#fff5f5;border-color:rgba(217,43,43,.45);color:#451212}
+  .leak-dossier .ld-top{color:var(--red)}
+  .leak-dossier .ld-line{color:#3c1717}
+  .leak-quote{background:#fff5f5;color:#681515;border-left-color:var(--red)}
+  .leak-td-item{background:#fffdf9;border-color:rgba(20,19,17,.14)}
+  .leak-counter{background:rgba(11,110,79,.08);color:#0b3d2c;border-left-color:var(--green)}
+
+  .mod{
+    background:#fffdf9;border:1.5px solid rgba(20,19,17,.16);box-shadow:0 12px 30px -24px rgba(20,19,17,.35);
+  }
+  .mod.bento-wide{background:linear-gradient(150deg,#fffdf9 0%,#eef7f3 100%);border-color:rgba(11,110,79,.38)}
+  .mod.hot{background:linear-gradient(150deg,#fffdf9 0%,#fdf2f2 100%);border-color:rgba(217,43,43,.38)}
+  .mod:hover{border-color:var(--ink);box-shadow:0 20px 36px -24px rgba(20,19,17,.4)}
+  .mod-ic-wrap{background:#f5f1e8;border-color:rgba(20,19,17,.14)}
+  .mod-tag{color:var(--green);border-color:rgba(11,110,79,.32);background:rgba(11,110,79,.07);font-weight:700}
+  .mod.hot .mod-tag{color:var(--red);border-color:rgba(217,43,43,.32);background:rgba(217,43,43,.07)}
+
+  .baitcard.locked{background:#f2ece0!important;border:1.5px dashed rgba(20,19,17,.28)!important}
+  .baitcard.locked .mn,.baitcard.locked .go{color:var(--amber)!important}
+  .baitcard.locked b{color:var(--ink)!important}
+  .baitcard.locked p{color:var(--dim)!important}
+  .baitcard{background:linear-gradient(135deg,#fff8e7,#fef0cd)!important;border:1.5px solid rgba(184,101,10,.55)!important;box-shadow:0 12px 28px -20px rgba(184,101,10,.45)!important}
+  .baitcard .mn,.baitcard .go{color:#9a5206!important}
+  .baitcard b{color:#3a2003!important}
+  .baitcard p{color:#5c3a0f!important}
+  .baitcard.claimed{background:linear-gradient(135deg,#ecfdf5,#d9f6ea)!important;border-color:rgba(11,110,79,.55)!important}
+  .baitcard.claimed .mn,.baitcard.claimed .go{color:var(--green)!important}
+  .baitcard.claimed b{color:#063d2c!important}
+  .baitcard.claimed p{color:#1c5240!important}
+
+  .ev-prop{
+    background:
+      radial-gradient(rgba(20,19,17,.06) 1px,transparent 1px),
+      linear-gradient(155deg,#efe9dc 0%,#e5ddd0 100%);
+    background-size:16px 16px,auto;
+    border:1.5px solid rgba(20,19,17,.16);
+    box-shadow:inset 0 2px 12px rgba(20,19,17,.05);
+    color:var(--ink);
+  }
+  .ev-doc{
+    background:linear-gradient(165deg,#fffdf9,#f7f2e7);
+    border:1.5px solid rgba(185,28,28,.26);
+    box-shadow:0 14px 32px -18px rgba(20,19,17,.35);
+  }
+  .ev-card{
+    background:linear-gradient(145deg,#fff6e5,#f9e5c0);
+    border:1.5px solid rgba(184,101,10,.55);
+    color:#3a2003;
+    box-shadow:0 14px 32px -18px rgba(184,101,10,.35);
+  }
+  .ev-card-tag{background:rgba(217,43,43,.12);color:#b91c1c}
+  .ev-foil{background:repeating-linear-gradient(125deg,#d6d0c4 0 8px,#e9e4d9 8px 16px);color:#141311;border:1px dashed rgba(20,19,17,.22)}
+  .ev-qr{background:rgba(255,253,249,.82);border:1px solid rgba(184,101,10,.25);color:#4a2b08}
+  .ev-item{background:#f7f3ea;border-color:rgba(20,19,17,.12);color:var(--dim)}
+  .ev-item.on{background:#fff2f2;border-color:rgba(217,43,43,.5);color:var(--ink)}
+  .type:hover{background:#faf6ee;border-color:rgba(20,19,17,.3)}
+  .rules{background:rgba(20,19,17,.14);border-color:rgba(20,19,17,.16)}
+  .rule p b{color:var(--red)}
+  .finput{background:#faf7f0;border:1.5px solid rgba(20,19,17,.16);color:var(--ink)}
+  .finput:focus{border-color:var(--green);background:#fff}
+  .fam-prev{background:#f2f8f5;border:1.5px solid rgba(11,110,79,.28);color:var(--ink)}
+  .fam-prev b{color:var(--red)}
+  .radar-tip{background:#f2f8f5;border-left-color:var(--green)}
+  .emg-card{background:#fffdf9;border:2px solid rgba(217,43,43,.45);color:var(--ink)}
+  .emg-head h3{color:var(--ink);font-family:var(--font-serif)}
+  .emg-item{background:#faf7f0;border-color:rgba(20,19,17,.14);color:var(--ink)}
+  .emg-item.done{background:#eef8f4;border-color:rgba(11,110,79,.45);color:#0b4d37}
+  .modal .close{color:#e6e8ec}
+  .emg-card .close{color:var(--dim)}
+  footer{border-top:2px solid var(--ink);color:var(--dim)}
+  footer b{color:var(--ink);font-family:var(--font-serif);font-size:15px}
 </style>
 </head>
 <body>
 
 <header id="hdr">
-  <a class="logo" href="#top"><i></i>别接</a>
+  <a class="logo" href="#top">
+    <svg class="logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#0d1117"/>
+      <path d="M32 11L15 18.5V31c0 10.6 7.2 20.4 17 23.5 9.8-3.1 17-12.9 17-23.5V18.5L32 11z" fill="#091512" stroke="#2ee6a8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M23 23l18 18" stroke="#ff4d4d" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <span>别接</span>
+  </a>
   <nav>
-    <a href="#stats">现状</a>
-    <a href="#how">骗局怎么运转</a>
-    <a href="#types">十种高发</a>
-    <a href="#ages">按年龄看</a>
-    <a href="#means">常用手段</a>
-    <a href="#script">话术解剖</a>
+    <a href="#try">五个入口</a>
+    <a href="#atlas">反诈图鉴</a>
     <a href="#rules">十个凡是</a>
-    <a href="#act">该怎么做</a>
+    <a href="#" id="navEmg" style="color:#ff8b84">急救止付</a>
     <a href="/scan">扫一条</a>
     <a href="/reverse" class="navhot">骗一次</a>
+    <button class="elder-btn" id="elderBtn" type="button">大字版</button>
   </nav>
+  <div class="mnav">
+    <button class="elder-btn" id="mElderBtn" type="button">大字版</button>
+    <button class="emg" id="mEmg" type="button">急救</button>
+    <a href="/scan">扫一条</a>
+    <a class="hot" href="/reverse">骗一次</a>
+  </div>
 </header>
 
 <!-- ================= 首屏 ================= -->
 <section class="hero" id="top" style="border-top:none">
+  <div class="wrap">
+    <div class="masthead">
+      <span>ISSUE 2026 // <b>别接</b> · 互动反诈特稿</span>
+      <span>AI ANTI-FRAUD LAB · 全国预警专线 <b>96110</b></span>
+    </div>
+  </div>
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">反 诈 第 一 课</span>
+      <span class="eyebrow"><i></i>AI ANTI-FRAUD ENGINE · 反 诈 第 一 课</span>
       <h1>所有的骗局，<br>都在<em>抢你的三十秒</em>。</h1>
       <p class="lead">
-        骗子不指望你笨。他等的就是你着急那一下。人在急的时候容易答应事，也容易不去问别人。他就做这两件事。
+        骗子不指望你笨。他等的就是你着急那一下。人在急的时候容易答应事，也容易不去问别人。我们用 AI 推理、角色反转与沉浸模拟，把这三十秒抢回来。
       </p>
       <div class="cta-row">
         <button class="btn primary" id="tryCall">
           接起这个电话
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
         </button>
-        <a class="btn ghost" href="#types">先看十种骗局</a>
+        <a class="btn ghost" href="#try">进入五个 AI 互动实验</a>
+      </div>
+      <div class="hero-ai-strip" aria-label="核心 AI 能力直达">
+        <a class="hero-ai-chip" href="/scan">
+          <span>AI FORENSICS</span>
+          <b>四步侦探推理 + 追问</b>
+          <small>贴一条可疑消息，拆穿话术与钓鱼链</small>
+        </a>
+        <a class="hero-ai-chip" href="/quiz">
+          <span>AI QUIZ LAB</span>
+          <b>定制情景反诈出题</b>
+          <small>租房、求职、爸妈医保，按需实时出题</small>
+        </a>
+        <a class="hero-ai-chip" href="/reverse">
+          <span>AI ROLEPLAY</span>
+          <b>扮演骗子 + 教练复盘</b>
+          <small>看受害人防线崩塌，复盘攻防转折点</small>
+        </a>
       </div>
     </div>
 
-    <div class="phone">
-      <div class="bar"><span>14:22</span><span>▮▮▮ 87%</span></div>
-      <div class="callview">
-        <div class="tag">来 电</div>
-        <div class="num">400-660-8341</div>
-        <div class="loc">未知归属地</div>
-        <div class="ring">?</div>
-        <div class="hint">这个号码不在你的通讯录里。<br>它已经连着打了两次。</div>
-        <div class="answer">
-          <button class="orb no" aria-label="挂断">
-            <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .4-.23.76-.6.94-1.37.68-2.6 1.6-3.6 2.7-.18.2-.44.32-.72.32-.3 0-.56-.12-.76-.32L.3 14.7a1.03 1.03 0 010-1.45C3.34 10.36 7.44 8.6 12 8.6s8.66 1.76 11.7 4.65c.2.2.3.45.3.72 0 .28-.1.53-.3.73l-1.42 1.42c-.2.2-.46.32-.76.32-.28 0-.54-.12-.72-.32-1-1.1-2.23-2.02-3.6-2.7-.37-.18-.6-.54-.6-.94v-3.1A15.4 15.4 0 0012 9z"/></svg>
-          </button>
-          <button class="orb yes" id="tryCall2" aria-label="接听">
-            <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
-          </button>
+    <div class="hero-phone-wrap">
+      <div class="hero-radar-bg" aria-hidden="true"></div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="hero-island" aria-hidden="true"><i></i></div>
+          <div class="bar">
+            <span>14:22</span>
+            <span style="display:inline-flex;align-items:center;gap:5px" aria-hidden="true">
+              <svg viewBox="0 0 18 12" width="14" height="10"><rect x="1" y="8" width="2.8" height="3.5" rx="1" fill="currentColor"/><rect x="5.2" y="6" width="2.8" height="5.5" rx="1" fill="currentColor"/><rect x="9.4" y="3.5" width="2.8" height="8" rx="1" fill="currentColor"/><rect x="13.6" y="1" width="2.8" height="10.5" rx="1" fill="currentColor" opacity=".4"/></svg>
+              <svg viewBox="0 0 22 11" width="20" height="10"><rect x=".8" y=".8" width="17.4" height="9.4" rx="2.5" stroke="currentColor" fill="none"/><rect x="2.5" y="2.5" width="12.5" height="6" rx="1.2" fill="currentColor"/><rect x="19.2" y="3.3" width="2" height="4.4" rx=".8" fill="currentColor" opacity=".7"/></svg>
+            </span>
+          </div>
+          <div class="callview">
+            <div class="tag">来 电</div>
+            <div class="num">400-660-8341</div>
+            <div class="loc">未知归属地</div>
+            <div class="sig-monitor"><i></i>高危号段 · 信号监测中</div>
+            <div class="ring">?</div>
+            <div class="hero-hung" id="heroHung">你直接挂断了陌生来电。<br>这一次你躲过了，点绿色键仍可体验接听后的 30 秒。</div>
+            <div class="hint">这个号码不在你的通讯录里。<br>它已经连着打了两次。</div>
+            <div class="answer">
+              <button class="orb no" id="hangHero" type="button" aria-label="挂断">
+                <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .4-.23.76-.6.94-1.37.68-2.6 1.6-3.6 2.7-.18.2-.44.32-.72.32-.3 0-.56-.12-.76-.32L.3 14.7a1.03 1.03 0 010-1.45C3.34 10.36 7.44 8.6 12 8.6s8.66 1.76 11.7 4.65c.2.2.3.45.3.72 0 .28-.1.53-.3.73l-1.42 1.42c-.2.2-.46.32-.76.32-.28 0-.54-.12-.72-.32-1-1.1-2.23-2.02-3.6-2.7-.37-.18-.6-.54-.6-.94v-3.1A15.4 15.4 0 0012 9z"/></svg>
+              </button>
+              <button class="orb yes" id="tryCall2" aria-label="接听">
+                <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -408,17 +1003,18 @@
 <section id="stats">
   <div class="wrap">
     <div class="sec-head reveal">
+      <div class="dossier-k">INTERCEPT // 01</div>
       <div class="k">现 状</div>
       <h2>被骗的人，比你以为的多。</h2>
       <p>三个数字都来自公安部的公开通报。看完大概只有一个感觉：这事离得比想象中近。</p>
     </div>
     <div class="stats reveal">
-      <div class="stat"><b><span data-n="25.8">0</span><i>万起</i></b><span>2025 年全国侦破的电信网络诈骗案件</span></div>
-      <div class="stat"><b><span data-n="36">0</span><i>亿次</i></b><span>一年里被拦下的诈骗电话</span></div>
+      <div class="stat"><b><span data-n="25.8">0</span><i>万起</i></b><span>年度全国侦破电信网络诈骗案件参考量级</span></div>
+      <div class="stat"><b><span data-n="36">0</span><i>亿次</i></b><span>年度全国技术拦截涉诈电话参考量级</span></div>
       <div class="stat"><b><span data-n="85">0</span><i>%</i></b><span>十类高发骗局占全部电诈案件的比例</span></div>
     </div>
     <p style="color:var(--dim2);font-size:12px;margin-top:16px" class="reveal">
-      数据来源：公安部 2026 年 1 月新闻发布会、新华社 2026 年 6 月报道、《2025 版防范电信网络诈骗宣传手册》。
+      数据说明：参考公安部公开反诈通报及《防范电信网络诈骗宣传手册》典型统计口径（用于科普量级感知，非实时精确年报）。
     </p>
   </div>
 </section>
@@ -426,17 +1022,57 @@
 <!-- ================= 五步结构 ================= -->
 <section id="how">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">骗 局 怎 么 运 转</div>
-      <h2>名字一直在换，走的路数没变。</h2>
-      <p>刷单、投资、客服、公检法，剧本各不相同，但都走这五步。认出第三步，就基本安全了。</p>
+    <div class="art-banner reveal">
+      <div class="art-img"><img src="/static/assets/hero-signal.jpg" alt="反诈防线拦截诈骗信号示意图" loading="lazy"></div>
+      <div class="art-copy">
+        <div class="art-k">30 SECONDS DEFENSE</div>
+        <h3>所有的诈骗技术，最终都在抢你「来不及核实」的那三十秒。</h3>
+        <p>从改号落地、社工库报尾号，到制造倒计时、切断亲友求证——看懂流水线，你就把主动权拿回来了。</p>
+      </div>
     </div>
-    <div class="chain reveal">
-      <div class="step"><div class="n">0 1</div><b>接近</b><p>陌生来电、短信、群聊、快递里的小卡片。他先让你看见他。</p></div>
-      <div class="step"><div class="n">0 2</div><b>建立信任</b><p>报出你的姓名、尾号和订单号。他知道你的事，不代表他就是真的，但他要你这么想。</p></div>
-      <div class="step"><div class="n">0 3</div><b>制造紧迫</b><p>"今晚十二点失效""两小时后冻结""再不处理就移交"。不管换什么说法，他一定会催。</p></div>
-      <div class="step"><div class="n">0 4</div><b>隔离</b><p>"别挂电话""别告诉家里人""这是保密案件"。说来说去就一个意思：别去问别人。</p></div>
-      <div class="step last"><div class="n">0 5</div><b>取钱</b><p>转账、念验证码、开屏幕共享、寄现金。这一步一旦做完，钱就回不来了。</p></div>
+    <div class="sec-head reveal">
+      <div class="dossier-k">PIPELINE // 02</div>
+      <div class="k">骗 局 怎 么 运 转（点 击 每 一 步 看 技 术 与 心 理 解 剖）</div>
+      <h2>名字一直在换，走的还是同一条工业流水线。</h2>
+      <p>引流买料组、话术攻坚组、木马技术组、水房洗钱组各司其职。点开下面任意一步，看清他们用什么技术、劫持什么心理，以及怎么一步步把人拖进去。</p>
+    </div>
+    <div class="chain reveal" id="pipeChain">
+      <div class="step active" data-step="0"><div class="n">0 1</div><b>接近</b><p>陌生来电、短信、群聊、快递里的小卡片。他先让你看见他。</p></div>
+      <div class="step" data-step="1"><div class="n">0 2</div><b>建立信任</b><p>报出你的姓名、尾号和订单号。他知道你的事，不代表他就是真的，但他要你这么想。</p></div>
+      <div class="step" data-step="2"><div class="n">0 3</div><b>制造紧迫</b><p>"今晚十二点失效""两小时后冻结""再不处理就移交"。不管换什么说法，他一定会催。</p></div>
+      <div class="step" data-step="3"><div class="n">0 4</div><b>隔离</b><p>"别挂电话""别告诉家里人""这是保密案件"。说来说去就一个意思：别去问别人。</p></div>
+      <div class="step last" data-step="4"><div class="n">0 5</div><b>取钱</b><p>转账、念验证码、开屏幕共享、寄现金。这一步一旦做完，钱就回不来了。</p></div>
+    </div>
+
+    <div class="pipe-detail reveal" id="pipeDetail">
+      <div class="pipe-col tech"><div class="pk">技术手段 · 骗子用的技术</div><p id="pdTech"></p></div>
+      <div class="pipe-col psy"><div class="pk">心理劫持 · 触发的弱点</div><p id="pdPsy"></p></div>
+      <div class="pipe-col"><div class="pk">滑坡轨迹 · 怎么一步步掉进去</div><p id="pdSlide"></p></div>
+    </div>
+
+    <div class="leak-lab reveal" id="leakLab">
+      <div class="leak-head">
+        <b>他为什么知道你这么多？点选平时做过的小事，2 秒还原黑产档案</b>
+        <span style="font-size:12px;color:var(--dim2)">点击切换勾选项</span>
+      </div>
+      <div class="leak-chips">
+        <button class="lchip on" data-lk="parcel" type="button">扔快递没撕面单</button>
+        <button class="lchip" data-lk="wifi" type="button">连过商场/餐厅免密 Wi-Fi</button>
+        <button class="lchip on" data-lk="qr" type="button">扫过街边/快递里的领礼品码</button>
+        <button class="lchip" data-lk="pwd" type="button">多个网站共用同一套密码</button>
+      </div>
+      <div class="leak-dossier" id="leakDossier"></div>
+      <div class="leak-ai-bar">
+        <div class="leak-roles" id="leakRoles" aria-label="选择你的身份画像">
+          <span style="font-size:12px;color:var(--dim2)">模拟受众：</span>
+          <button class="lrole" data-role="student" type="button">大学生</button>
+          <button class="lrole on" data-role="worker" type="button">刚工作</button>
+          <button class="lrole" data-role="middle" type="button">职场中年</button>
+          <button class="lrole" data-role="elder" type="button">银发长辈</button>
+        </div>
+        <button class="ai-btn" id="genLeakBtn" type="button">AI 生成针对你的诈骗剧本 →</button>
+      </div>
+      <div class="ai-panel" id="leakAiOut" style="display:none"></div>
     </div>
     <p style="color:var(--dim);font-size:14px;margin-top:26px" class="reveal">
       第三和第四步往往是同时来的：一边催你，一边让你别问别人。人被这么夹着，很容易乱。<br>挡的办法很土，<b style="color:var(--ink)">先挂掉，再找个真人问一句</b>。
@@ -444,54 +1080,141 @@
   </div>
 </section>
 
-<!-- ================= 十类 ================= -->
-<section id="types">
+<!-- ================= 五个入口（前置体验） ================= -->
+<section id="try" style="padding:72px 0">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">十 种 高 发</div>
-      <h2>公安部列出的十类，占全部案件的 85%。</h2>
-      <p>点开每一张，能看到它分几步走、谁最容易中招、以及一句能当场用上的判断。</p>
+    <div class="art-banner reveal">
+      <div class="art-img"><img src="/static/assets/editorial-mask.jpg" alt="揭开诈骗画皮与窝点后台示意图" loading="lazy"></div>
+      <div class="art-copy">
+        <div class="art-k">OFFENSE &amp; DEFENSE LAB</div>
+        <h3>正着防、反着演：只有站到骗子视角，才看得清他每一步在算什么。</h3>
+        <p>别只背“不要点陌生链接”。在下面五个互动实验里，你可以亲手审视一条短信、反过来攻破受害人防线。</p>
+      </div>
     </div>
-    <div class="types" id="typeGrid"></div>
+    <div class="reveal">
+      <div class="dossier-k">FORENSIC LAB // 03</div>
+      <div class="eyebrow">五 个 入 口</div>
+      <h2>光看没用，试一下。</h2>
+      <p class="lead">五个都能直接用，不用注册，不用填手机号。<br>做完任意两个，最后那个盒子会自己亮。</p>
+    </div>
+
+    <div class="grid4">
+      <a class="mod bento-wide" href="/scan">
+        <div class="mod-head">
+          <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>
+          <span class="mod-tag">AI 四步推理 · 多轮追问</span>
+        </div>
+        <div class="mn">0 1 // FORENSIC SCANNER</div>
+        <b>扫一条</b>
+        <p>把你刚收到的短信、聊天或通话话术贴进来。AI 会逐句高亮风险、自动拆解钓鱼域名真伪，还支持继续追问止损办法。</p>
+        <span class="go">粘一条试试 →</span>
+      </a>
+      <a class="mod bento-med" href="/quiz">
+        <div class="mod-head">
+          <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <span class="mod-tag">AI 定制出题 · 15秒高压</span>
+        </div>
+        <div class="mn">0 2 // THREAT DRILL</div>
+        <b>认一认</b>
+        <p>18 道真实高发案例 + AI 按场景定制出题，支持学生/职场/爸妈模式，测完实时更新五维抗诈雷达图。</p>
+        <span class="go">做题测一测 →</span>
+      </a>
+      <a class="mod" href="/game">
+        <div class="mod-head">
+          <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+          <span class="mod-tag">AI 对话 · 复盘教练</span>
+        </div>
+        <div class="mn">0 3 // 60-DAY SIM</div>
+        <b>演一次</b>
+        <p>用一台手机，过完一个普通人的六十天。支持选关直达高发骗局，每场结算由 AI 教练逐轮复盘。</p>
+        <span class="go">进去看看 →</span>
+      </a>
+      <a class="mod" href="/script">
+        <div class="mod-head">
+          <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <span class="mod-tag">SCAM-OPS 窝点视角</span>
+        </div>
+        <div class="mn">0 4 // SCRIPT ANATOMY</div>
+        <b>学一学</b>
+        <p>五套高发剧本逐句拆开，一键掀开底牌切换黑产窝点作战台，看清他每一句话在算什么。</p>
+        <span class="go">看话术解剖 →</span>
+      </a>
+      <a class="mod hot" href="/reverse">
+        <div class="mod-head">
+          <div class="mod-ic-wrap"><svg class="mod-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+          <span class="mod-tag">AI 受害人 · 角色反转</span>
+        </div>
+        <div class="mn">0 5 // RED-TEAM LAB</div>
+        <b>反过来骗一次</b>
+        <p>3 个真实剧本，这次你演骗子。看着 AI 受害人的内心 OS 与心理防线一点点松掉。</p>
+        <span class="go">去骗一次 →</span>
+      </a>
+      <button class="mod bento-full baitcard locked" id="bait" type="button" aria-label="通关奖励">
+        <div>
+          <div class="mn" id="baitMn">通 关 奖 励</div>
+          <b id="baitTitle" style="margin-bottom:4px">做完任意两项，这里会亮起来</b>
+        </div>
+        <p id="baitDesc">上面五个，随便做两个即可解锁反诈结业凭证与分享卡。</p>
+        <span class="go" id="baitGo">还差 2 项 →</span>
+      </button>
+    </div>
   </div>
 </section>
 
-<!-- ================= 按年龄 ================= -->
-<section id="ages">
+<!-- ================= 伪造物证 · 破绽显微镜 ================= -->
+<section id="evidenceLab">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="k">对 号 入 座</div>
-      <h2>骗子会挑人。你多大，他就换一套剧本。</h2>
-      <p>下面四组，每组只列最容易碰上的那几条。和自己年龄对得上的，多看两眼；家里有老人，把最后一张念给他听。</p>
+      <div class="dossier-k">EVIDENCE // 04</div>
+      <div class="k">物 证 显 微 镜（点 击 红 点 看 破 绽）</div>
+      <h2>骗子发来的“红头文件”和“领奖卡”，破绽全写在了纸面上。</h2>
+      <p>切换两份高发伪造道具，点击图上跳动的红色标记，一眼看穿假公文和假刮刮卡怎么伪造权威感。</p>
     </div>
-    <div class="ages reveal" id="ageGrid"></div>
+
+    <div class="ev-tabs reveal">
+      <button class="ev-tab on" data-ev="doc" type="button">物证 A：伪造《刑事资金冻结令》</button>
+      <button class="ev-tab" data-ev="card" type="button">物证 B：快递《扫码领水果刮刮卡》</button>
+    </div>
+
+    <div class="ev-stage reveal">
+      <div class="ev-prop" id="evPropBox"></div>
+      <div class="ev-readout">
+        <div>
+          <div class="dossier-k" style="margin-bottom:6px">FORENSIC READOUT</div>
+          <h3 id="evTitle" style="margin:0 0 12px;font-size:18px">伪造公检法文书 · 3 处硬伤</h3>
+          <div class="ev-list" id="evList"></div>
+        </div>
+        <div style="font-size:12.5px;color:var(--dim);padding-top:10px;border-top:1px solid var(--line)">
+          记住一条铁律：公检法不会用微信/QQ 发“通缉令”和“冻结令”，快递盒里平白无故塞来的领奖卡 100% 是引流钩子。
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ================= 常用手段 ================= -->
-<section id="means">
+<!-- ================= 反诈图鉴（十类 / 按年龄 / 手段三合一） ================= -->
+<section id="atlas">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div class="k">他 的 手 段</div>
-      <h2>剧本一直在换，用的还是这十二样。</h2>
-      <p>不管电话那头自称是谁，往下走都绕不开这几步。认出手法，比记住案例管用。</p>
+      <div class="dossier-k">DOSSIER // 05</div>
+      <div class="k">反 诈 图 鉴</div>
+      <h2>看清骗局分类、年龄靶向与十二种手段。</h2>
+      <p>十类高发占全部电诈的 85%；不同年龄面对的剧本各不相同；但落到执行上，永远绕不开这十二样手法。</p>
     </div>
-    <div class="means reveal" id="meanGrid"></div>
-  </div>
-</section>
-
-<!-- ================= 话术解剖 ================= -->
-<section id="script">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">话 术 解 剖</div>
-      <h2>他说的每一句，都在推着你往前走。</h2>
-      <p>拿一段真的客服退款电话拆开看。听下来你会发现，他绕了那么远，最后只要一样东西：你手机上那六个数字。</p>
+    <div class="atlas-tabs reveal">
+      <button class="atab on" data-at="types" type="button">十种高发 (10)</button>
+      <button class="atab" data-at="ages" type="button">按年龄看 (4)</button>
+      <button class="atab" data-at="means" type="button">常用手段 (12)</button>
     </div>
-    <div class="anat reveal" id="anatList"></div>
-    <p style="color:var(--dim);font-size:14px;margin-top:26px" class="reveal">
-      以后再接到这种电话，不用分析他说得对不对，就问自己一句：<b style="color:var(--ink)">他现在想让我干什么？</b>
-    </p>
+    <div class="atlas-pane on" id="pane-types">
+      <div class="types" id="typeGrid"></div>
+      <div class="atlas-more"><button class="btn ghost" id="toggleTypes" type="button">展开全部 10 类骗局（还有 6 类）↓</button></div>
+    </div>
+    <div class="atlas-pane" id="pane-ages"><div class="ages" id="ageGrid"></div></div>
+    <div class="atlas-pane" id="pane-means">
+      <div class="means" id="meanGrid"></div>
+      <div class="atlas-more"><button class="btn ghost" id="toggleMeans" type="button">展开全部 12 种手段（还有 6 种）↓</button></div>
+    </div>
   </div>
 </section>
 
@@ -517,22 +1240,23 @@
     </div>
     <div class="acts reveal">
       <div class="act">
-        <div class="big">01</div>
+        <div class="act-top"><div class="big">01</div><svg class="act-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
         <b>挂断，然后自己打回去</b>
         <p>不要用对方给的号码。去官方 App、官网、银行卡背面找号码，或者直接打 96110 问。</p>
       </div>
       <div class="act">
-        <div class="big">02</div>
+        <div class="act-top"><div class="big">02</div><svg class="act-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
         <b>钱和码，一个字都不给</b>
         <p>验证码给了他，钱包就给了他。屏幕共享一开，手机等于递过去。他再怎么催，这两样都不能给。</p>
       </div>
       <div class="act">
-        <div class="big">03</div>
+        <div class="act-top"><div class="big">03</div><svg class="act-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
         <b>已经转了，立刻打 110</b>
         <p>越早报警，越可能止付。保留通话记录、聊天截图、转账凭证，这些都有用。</p>
       </div>
     </div>
     <div class="reveal" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn danger" id="openEmg" type="button">已经被骗了？打开黄金 30 分钟止付清单 →</button>
       <a class="btn ghost" href="tel:96110">96110 · 预警劝阻专线</a>
       <a class="btn ghost" href="tel:12381">12381 · 涉诈预警短信</a>
       <a class="btn ghost" href="#top">回到开头，再听一次那个电话</a>
@@ -540,54 +1264,68 @@
   </div>
 </section>
 
-<section id="try">
+<!-- ================= 五维护盾 & 家庭暗号卡 ================= -->
+<section id="shield">
   <div class="wrap">
-    <div class="reveal">
-      <div class="eyebrow">五 个 入 口</div>
-      <h2>光看没用，试一下。</h2>
-      <p class="lead">五个都能直接用，不用注册，不用填手机号。<br>做完任意两个，最后那个盒子会自己亮。</p>
+    <div class="art-banner reveal">
+      <div class="art-img"><img src="/static/assets/scene-vault-shield.jpg" alt="守护自己与家人的抗诈护盾示意图" loading="lazy"></div>
+      <div class="art-copy">
+        <div class="art-k">SHIELD // 06 · FAMILY GUARD</div>
+        <h3>守住自己的钱包，也给爸妈留一张一看就懂的「防骗暗号卡」。</h3>
+        <p>骗子最怕的不是你有多聪明，而是家里人遇到急事之前，愿意停下来对一句只有你们知道的暗号。</p>
+      </div>
+    </div>
+    <div class="sec-head reveal">
+      <div class="dossier-k">SHIELD // 06</div>
+      <div class="k">个 人 防 骗 护 盾</div>
+      <h2>你的抗诈画像，和一张给家人的防骗卡。</h2>
+      <p>左边汇总你在站内各个板块的真实表现，右边生成一张大字高对比度的家庭暗号卡，发到家族群专克 AI 换脸和冒充亲友。</p>
     </div>
 
-    <div class="grid4">
-      <a class="mod" href="/scan">
-        <div class="mn">0 1</div>
-        <b>扫一条</b>
-        <p>把你刚收到的短信或聊天贴进来。它会逐句告诉你，哪一句不对劲。</p>
-        <span class="go">粘一条试试 →</span>
-      </a>
-      <a class="mod" href="/quiz">
-        <div class="mn">0 2</div>
-        <b>认一认</b>
-        <p>十条消息，你判断哪条是骗局。答完告诉你破绽在哪。</p>
-        <span class="go">做十道题 →</span>
-      </a>
-      <a class="mod" href="/game">
-        <div class="mn">0 3</div>
-        <b>演一次</b>
-        <p>用一台手机，过完一个普通人的一年。每一句回复都算数。</p>
-        <span class="go">进去看看 →</span>
-      </a>
-      <a class="mod" href="/script">
-        <div class="mn">0 4</div>
-        <b>学一学</b>
-        <p>五套剧本，逐句拆开。看清楚他每一句话在干什么。</p>
-        <span class="go">看话术解剖 →</span>
-      </a>
-      <a class="mod hot" href="/reverse">
-        <div class="mn">0 5</div>
-        <b>反过来骗一次</b>
-        <p>这次你演骗子，AI 演一个刚毕业的年轻人。五句话，看你能不能让他念出验证码。</p>
-        <span class="go">去骗一次 →</span>
-      </a>
-      <button class="mod baitcard locked" id="bait" type="button" aria-label="通关奖励">
-        <div class="mn" id="baitMn">🎁 通 关 奖 励</div>
-        <b id="baitTitle">做完任意两项，这里会亮起来</b>
-        <p id="baitDesc">扫一条、认一认、演一次、学一学，随便做两个。</p>
-        <span class="go" id="baitGo">还差 2 项 →</span>
-      </button>
+    <div class="shield-grid reveal">
+      <div class="scard">
+        <div class="rbadge" id="radarBadge"></div>
+        <h3>五维抗诈能力雷达图</h3>
+        <p class="sub">自动汇总你在「认一认」「演一次」「反过来骗一次」「扫一条」的数据</p>
+        <div class="radar-wrap" id="radarBox"></div>
+        <div class="radar-tip" id="radarTip"></div>
+        <div class="strip" id="radarStrip"></div>
+        <button class="ai-btn" id="aiDiagBtn" type="button" style="margin-top:12px;width:100%">AI 生成个人抗诈诊断处方</button>
+        <div class="ai-panel" id="aiDiagOut" style="display:none"></div>
+      </div>
+
+      <div class="scard">
+        <h3>家庭防骗暗号卡（防 AI 换脸 / 拟声）</h3>
+        <p class="sub">填一个只有家里人知道的问题，一键导出大字高清 PNG 存手机或发群里</p>
+        <input class="finput" id="famTo" maxlength="16" value="爸妈 / 家里人" placeholder="发给谁（例如：爸妈 / 爷爷奶奶）">
+        <input class="finput" id="famQ" maxlength="30" value="咱家第一只宠物叫什么？" placeholder="只有咱们知道的问题（家庭暗号）">
+        <input class="finput" id="famNote" maxlength="44" value="视频里借钱先挂断，回拨通讯录旧号码并问暗号！" placeholder="给家人的大字提醒">
+        <div class="fam-prev" id="famPrev"></div>
+        <button class="btn primary" id="dlCard" type="button" style="justify-content:center;width:100%;margin-top:auto">生成并下载高清防骗卡 PNG ↓</button>
+      </div>
     </div>
   </div>
 </section>
+
+<!-- ================= 黄金30分钟应急止付弹窗 ================= -->
+<div class="modal" id="emgModal">
+  <div class="emg-card">
+    <div class="emg-head">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#ff8b84;margin-bottom:4px">紧 急 止 损</div>
+        <h3>已经被骗了？黄金 30 分钟止付清单</h3>
+      </div>
+      <button class="close" id="closeEmg" style="position:static;padding:4px 10px">关闭 ✕</button>
+    </div>
+    <div class="emg-prog" id="emgProg">已完成 0 / 7 项</div>
+    <div class="emg-list" id="emgList"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn danger" href="tel:110" style="padding:10px 16px;font-size:13.5px">立即拨打 110</a>
+      <a class="btn ghost" href="tel:96110" style="padding:10px 16px;font-size:13.5px">拨打 96110</a>
+      <button class="btn primary" id="copyEmgTpl" type="button" style="padding:10px 16px;font-size:13.5px">复制报警信息模板</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
@@ -664,14 +1402,6 @@ const TYPES = [
   {n:'机票退改签',ess:'他知道你的航班，所以你以为他真的是航空公司。',who:'刚订完票的旅客',
    steps:['航班信息报得一字不差，说航班取消要赔你钱','让你下载指定软件，或者登录他给的网站','以"验证银行卡"为由，让你开屏幕共享','在你输密码的时候，钱已经被转走'],
    tell:'退改签只走航空公司官方渠道，别点短信里的链接。'}
-];
-
-const ANAT = [
-  {q:'您好，这里是平台客服，工号 0871。',k:'建立身份',w:'一个编号，一句"您好"，让你以为对面是一个有组织的机构，而不是一个躲在境外的窝点。'},
-  {q:'您有一笔 1,800 的退款一直没领，今晚十二点就过期了。',k:'制造损失厌恶',w:'他不说"给你钱"，他说"你正在损失钱"。人对失去的痛，比得到的快乐强两倍。'},
-  {q:'为了核实身份，需要您把刚收到的六位验证码念一下。',k:'偷换概念',w:'"核实身份"是他自己定义的动作。他要的从来不是身份，是那六个数字。'},
-  {q:'您别挂，系统已经提交了，您配合一下两分钟就好。',k:'拖延 + 服从',w:'先给你一个"只要两分钟"的小承诺，你答应了，后面就很难反悔。'},
-  {q:'我这边能看到您的银行卡尾号 0341，对得上吧？',k:'伪造权威',w:'报出一串你以为只有银行才知道的信息，你的警惕就在这一秒塌掉。'}
 ];
 
 const AGES = [
@@ -766,11 +1496,34 @@ grid.addEventListener('click', (e) => {
   card.classList.toggle('open');
 });
 
-$('#anatList').innerHTML = ANAT.map(a => `
-  <div class="line">
-    <q>${a.q}</q>
-    <div class="why"><b>${a.k}</b>${a.w}</div>
-  </div>`).join('');
+document.querySelectorAll('.atab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.atab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.atlas-pane').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on');
+    const p = document.getElementById('pane-' + btn.dataset.at);
+    if (p) p.classList.add('on');
+  });
+});
+
+(function(){
+  const b1 = document.getElementById('elderBtn'), b2 = document.getElementById('mElderBtn');
+  function applyElder(on) {
+    document.body.classList.toggle('elder-mode', !!on);
+    const label = on ? '标准字' : '大字版';
+    if (b1) b1.textContent = label;
+    if (b2) b2.textContent = label;
+  }
+  try { applyElder(localStorage.getItem('af.elder') === '1'); } catch (e) {}
+  [b1, b2].forEach(b => {
+    if (!b) return;
+    b.addEventListener('click', () => {
+      const next = !document.body.classList.contains('elder-mode');
+      applyElder(next);
+      try { localStorage.setItem('af.elder', next ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
 
 $('#ruleList').innerHTML = RULES.map((r, i) => `
   <div class="rule"><div class="n">${String(i+1).padStart(2,'0')}</div><p>${r}</p></div>`).join('');
@@ -841,9 +1594,18 @@ addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > 20), {p
 const modal = $('#modal'), callui = $('#callui'), subs = $('#subs');
 const choices = $('#choices'), answer = $('#answer'), robbed = $('#robbed');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-let busy = false, timerId = null;
+let busy = false, timerId = null, callEpoch = 0;
+
+if ($('#hangHero')) {
+  $('#hangHero').addEventListener('click', () => {
+    const h = $('#heroHung');
+    if (h) h.classList.add('on');
+  });
+}
 
 function openModal() {
+  const h = $('#heroHung');
+  if (h) h.classList.remove('on');
   modal.classList.add('on');
   resetCall();
 }
@@ -853,6 +1615,7 @@ $('#closeRobbed').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
 function resetCall() {
+  callEpoch++;
   busy = false;
   if (timerId) clearInterval(timerId);
   subs.innerHTML = '';
@@ -868,6 +1631,8 @@ function resetCall() {
 }
 
 function closeModal() {
+  callEpoch++;
+  busy = false;
   modal.classList.remove('on');
   if (timerId) clearInterval(timerId);
 }
@@ -875,6 +1640,7 @@ function closeModal() {
 /* 接听 */
 $('#answerBtn').addEventListener('click', async () => {
   if (busy) return;
+  const ep = callEpoch;
   busy = true;
   answer.hidden = true;
   $('#wave').hidden = false;
@@ -885,27 +1651,35 @@ $('#answerBtn').addEventListener('click', async () => {
     '您好，平台客服，工号 0871。',
     '您有一笔 1,800 的退款一直没领，今晚十二点就过期了。',
     '为了核实身份，需要您把刚收到的六位验证码念一下。'
-  ]);
-  showChoices();
+  ], ep);
+  if (ep === callEpoch) showChoices();
 });
 
 /* 直接挂断 */
 $('#hangFirst').addEventListener('click', async () => {
   if (busy) return;
+  const ep = callEpoch;
   busy = true;
   answer.hidden = true;
   addLine('你挂了。这一次你躲过了。');
   await sleep(1200);
+  if (ep !== callEpoch) return;
   addLine('但下一个电话，不一定。', true);
   await sleep(1600);
-  closeModal();
+  if (ep === callEpoch) closeModal();
 });
 
-async function playLines(arr) {
+async function playLines(arr, ep) {
   for (const t of arr) {
+    if (ep !== callEpoch) return;
     const p = addLine('');
     while (subs.children.length > 3) subs.removeChild(subs.firstChild);
-    for (const ch of t) { p.textContent += ch; await sleep(38); }
+    for (const ch of t) {
+      if (ep !== callEpoch) return;
+      p.textContent += ch;
+      await sleep(38);
+    }
+    if (ep !== callEpoch) return;
     await sleep(1400);
   }
 }
@@ -930,21 +1704,24 @@ choices.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const a = b.dataset.a;
+  const ep = callEpoch;
   if (a === 'give') return robbedNow();
   if (a === 'hang') {
     choices.hidden = true;
     addLine('你挂了。这一次你躲过了。');
     await sleep(1200);
+    if (ep !== callEpoch) return;
     addLine('但下一个电话，不一定。', true);
     await sleep(1600);
-    return closeModal();
+    if (ep === callEpoch) return closeModal();
+    return;
   }
   choices.hidden = true;
   await playLines([
     '您别挂，系统已经提交了，您配合一下两分钟就好。',
     '我这边能看到您的银行卡尾号 0341，对得上吧？'
-  ]);
-  showChoices();
+  ], ep);
+  if (ep === callEpoch) showChoices();
 });
 
 function robbedNow() {
@@ -1001,37 +1778,109 @@ function beep() {
     return KEYS.filter(function(k){ return localStorage.getItem('af.done.' + k[0]) === '1'; });
   }
 
+  function applyClaimedVisual(){
+    var no = localStorage.getItem('af.badge');
+    if (!no) {
+      no = String(Math.floor(Math.random() * 900000) + 100000);
+      localStorage.setItem('af.badge', no);
+    }
+    b.className = 'mod bento-full baitcard claimed';
+    b.setAttribute('aria-label', '已领取');
+    mn.textContent = '✦ 反 诈 结 业';
+    ti.textContent = '你没有被骗。';
+    de.textContent = '凭证 No.' + no + ' · 真正的奖励，是你到现在还一分钱没少。';
+    go.textContent = '复制分享给家人 / 看雷达图 →';
+    var rb = document.getElementById('radarBadge');
+    if (rb) { rb.textContent = '✦ 反诈结业凭证 No.' + no; rb.classList.add('on'); }
+  }
+
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window._afCopyText = function(text, onOk, onFail){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        if (onOk) onOk();
+      }).catch(function(){
+        if (fallbackCopy(text)) { if (onOk) onOk(); }
+        else if (onFail) onFail();
+      });
+    } else {
+      if (fallbackCopy(text)) { if (onOk) onOk(); }
+      else if (onFail) onFail();
+    }
+  };
+
+  function safeLSGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function copyShareText(){
+    var no = safeLSGet('af.badge') || '000000';
+    var origin = (location.origin && location.origin !== 'null' && !location.protocol.startsWith('file')) ? ('：' + location.origin) : '';
+    var msg = '我在《别接》反诈第一课拿到了反诈结业凭证 No.' + no + '！记住十个凡是，遇事先核实、不转钱、不报验证码' + origin;
+    function doneCopy(){
+      go.textContent = '已复制分享文案，发给家里人看看 ✓';
+      setTimeout(function(){ if (b.classList.contains('claimed')) go.textContent = '分享给家里人看看 →'; }, 2400);
+    }
+    function failCopy(){
+      go.textContent = '复制失败，请手动截屏分享';
+      setTimeout(function(){ if (b.classList.contains('claimed')) go.textContent = '分享给家里人看看 →'; }, 2400);
+    }
+    window._afCopyText(msg, doneCopy, failCopy);
+  }
+
   function refresh(){
     var d = done(), n = d.length;
+    if (safeLSGet('af.done.all') === '1' && n >= 2) {
+      applyClaimedVisual();
+      return;
+    }
     if (n === 0) {
-      b.className = 'mod baitcard locked';
-      mn.textContent = '🎁 通 关 奖 励';
+      b.className = 'mod bento-full baitcard locked';
+      mn.textContent = '通 关 奖 励';
       ti.textContent = '做完任意两项，这里会亮起来';
-      de.textContent = '下面五个，随便做两个。';
+      de.textContent = '上面五个，随便做两个即可解锁反诈结业凭证与分享卡。';
       go.textContent = '还差 2 项 →';
     } else if (n === 1) {
-      b.className = 'mod baitcard locked';
-      mn.textContent = '🎁 通 关 奖 励';
+      b.className = 'mod bento-full baitcard locked';
+      mn.textContent = '通 关 奖 励';
       ti.textContent = '还差一项就解锁';
       de.textContent = '已完成：' + d[0][1] + '。再做一个就行。';
       go.textContent = '还差 1 项 →';
     } else if (n < KEYS.length) {
-      b.className = 'mod baitcard';
-      mn.textContent = '🎁 已 解 锁';
+      b.className = 'mod bento-full baitcard';
+      mn.textContent = '已 解 锁';
       ti.textContent = '奖励可以领了';
       de.textContent = '已完成 ' + n + ' 项：' + d.map(function(x){return x[1];}).join('、') + '。';
       go.textContent = '点开领取 →';
     } else {
-      b.className = 'mod baitcard';
-      mn.textContent = '🎁 全 部 完 成';
-      ti.textContent = '四项都做完了，来领一份';
-      de.textContent = '扫一条、认一认、演一次、学一学，一项没落下。';
+      b.className = 'mod bento-full baitcard';
+      mn.textContent = '全 部 完 成';
+      ti.textContent = '五项都做完了，来领一份';
+      de.textContent = '扫一条、认一认、演一次、学一学、反过来骗一次，一项没落下。';
       go.textContent = '点开领取 →';
     }
   }
 
   b.addEventListener('click', function(){
-    if (b.classList.contains('claimed')) return;
+    if (b.classList.contains('claimed')) {
+      copyShareText();
+      return;
+    }
     var d = done(), n = d.length;
     if (n < 2) {
       b.classList.add('shake');
@@ -1042,21 +1891,671 @@ function beep() {
       return;
     }
     // 领取
-    var no = localStorage.getItem('af.badge');
-    if (!no) {
-      no = String(Math.floor(Math.random() * 900000) + 100000);
-      localStorage.setItem('af.badge', no);
-    }
-    b.className = 'mod baitcard claimed';
-    b.setAttribute('aria-label', '已领取');
-    mn.textContent = '✦ 反 诈 结 业';
-    ti.textContent = '你没有被骗。';
-    de.textContent = '凭证 No.' + no + ' · 真正的奖励，是你到现在还一分钱没少。';
-    go.textContent = '分享给家里人看看 →';
+    applyClaimedVisual();
     localStorage.setItem('af.done.all', '1');
+    var sh = document.getElementById('shield');
+    if (sh) sh.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   refresh();
+})();
+</script>
+
+<script>
+/* ============ 黄金30分钟止付清单 ============ */
+(function(){
+  const ITEMS = [
+    '立即拨打 110，第一句明确说：「电信网络诈骗，请求紧急止付」。',
+    '准备好对方收款账号、开户行、精确到分的转账金额与转账时间。',
+    '导出或截图银行、微信、支付宝转账电子回单与交易流水号。',
+    '完整截图骗子聊天记录、社交账号主页与收款二维码。',
+    '保存通话记录截图、来电号码与相关涉诈短信。',
+    '涉诈 App / 链接暂不卸载（先截图保留图标与下载地址交给民警取证，同时断网防远控）。',
+    '若开过屏幕共享或泄露密码，立即挂失/冻结银行卡并改密；警惕任何收费「帮你追回」的二次诈骗！'
+  ];
+  const modal = document.getElementById('emgModal');
+  const list = document.getElementById('emgList');
+  const prog = document.getElementById('emgProg');
+  let checked = [];
+  try { checked = JSON.parse(sessionStorage.getItem('af.emg') || '[]'); } catch (e) {}
+
+  function renderEmg() {
+    list.innerHTML = ITEMS.map((txt, i) => {
+      const on = checked.includes(i);
+      return `<label class="emg-item ${on ? 'done' : ''}"><input type="checkbox" data-ei="${i}" ${on ? 'checked' : ''}><span>${i + 1}. ${txt}</span></label>`;
+    }).join('');
+    prog.textContent = `已完成 ${checked.length} / ${ITEMS.length} 项`;
+    list.querySelectorAll('[data-ei]').forEach(cb => {
+      cb.onchange = () => {
+        const id = Number(cb.dataset.ei);
+        if (cb.checked && !checked.includes(id)) checked.push(id);
+        else if (!cb.checked) checked = checked.filter(x => x !== id);
+        try { sessionStorage.setItem('af.emg', JSON.stringify(checked)); } catch (e) {}
+        renderEmg();
+      };
+    });
+  }
+
+  function openEmg(e) {
+    if (e) e.preventDefault();
+    renderEmg();
+    modal.classList.add('on');
+  }
+  ['openEmg', 'navEmg', 'mEmg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', openEmg);
+  });
+  document.getElementById('closeEmg').onclick = () => modal.classList.remove('on');
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('on'); });
+
+  document.getElementById('copyEmgTpl').onclick = () => {
+    const tpl = '【紧急止付报案信息】\n1. 被骗时间：\n2. 转账金额：\n3. 我方付款账号：\n4. 对方收款账号及开户行：\n5. 诈骗类型（客服/刷单/公检法/投资等）：\n6. 备注（是否开过屏幕共享/泄露验证码）：';
+    const btn = document.getElementById('copyEmgTpl');
+    const done = () => { btn.textContent = '已复制报警模板 ✓'; setTimeout(() => btn.textContent = '复制报警信息模板', 2200); };
+    const fail = () => { btn.textContent = '复制失败，请手动长按复制'; setTimeout(() => btn.textContent = '复制报警信息模板', 2400); };
+    window._afCopyText(tpl, done, fail);
+  };
+})();
+
+/* ============ 五维抗诈雷达图 & 家庭暗号卡 ============ */
+(function(){
+  const DIMS = [
+    { k: 'urgency', label: '紧迫抗压', tip: '遇到「今晚到期」「两小时追逃」时先深呼吸停十秒，别被倒计时赶着走。' },
+    { k: 'authority', label: '权威抗压', tip: '公检法不电话办案、没有安全账户；领导借钱必须回拨本人语音确认。' },
+    { k: 'greed', label: '利益免疫', tip: '凡是先垫资做任务的兼职、稳赚不赔的内幕投资，全部直接拉黑。' },
+    { k: 'verify', label: '渠道核实', tip: '养成「挂断 → 从官方 App 或银行卡背面重拨」的肌肉记忆。' },
+    { k: 'privacy', label: '隐私守门', tip: '死守三条红线：不念验证码、不开屏幕共享、不装商店外安装包。' }
+  ];
+
+  function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  const q = loadJSON('af.profile.quiz');
+  const g = loadJSON('af.profile.game');
+  const r = loadJSON('af.profile.reverse');
+  const s = loadJSON('af.profile.scan');
+  const doneKeys = ['scan','quiz','game','script','reverse'].filter(k => safeGet('af.done.' + k) === '1');
+
+  const scores = {};
+  const tested = {};
+  DIMS.forEach(d => {
+    let val = 60, hasData = false;
+    if (q && q.dims && Number.isFinite(q.dims[d.k])) {
+      val = q.dims[d.k];
+      hasData = true;
+    }
+    if (g) {
+      hasData = true;
+      const flags = g.flags || [];
+      if (d.k === 'privacy') {
+        val = Math.round(val * 0.6 + (flags.includes('gave_code') || flags.includes('screen_share') ? 22 : 85) * 0.4);
+      } else if (d.k === 'authority') {
+        val = Math.round(val * 0.6 + (flags.includes('police_scam') ? 20 : 82) * 0.4);
+      } else if (d.k === 'verify') {
+        val = Math.round(val * 0.6 + ((g.blackout || 0) >= 20 ? 35 : 80) * 0.4);
+      } else if (d.k === 'greed') {
+        val = Math.round(val * 0.6 + (g.money >= 7000 ? 84 : (g.money >= 4000 ? 60 : 30)) * 0.4);
+      } else if (d.k === 'urgency') {
+        val = Math.round(val * 0.55 + Math.max(25, Math.min(95, g.alert || 50)) * 0.45);
+      }
+    }
+    if (r) {
+      hasData = true;
+      if (d.k === 'urgency') val = Math.min(100, val + (r.win ? 8 : 4));
+      if (d.k === 'verify') val = Math.min(100, val + ((r.tactics || []).includes('code') ? 6 : 4));
+    }
+    if (s && s.count) {
+      if (d.k === 'verify' || d.k === 'privacy') { hasData = true; val = Math.min(100, val + 5); }
+    }
+    scores[d.k] = Math.max(15, Math.min(100, val));
+    tested[d.k] = hasData;
+  });
+
+  // Render SVG Pentagon Radar
+  const cx = 150, cy = 135, R = 82;
+  const pt = (idx, ratio) => {
+    const ang = -Math.PI / 2 + idx * (2 * Math.PI / 5);
+    return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio];
+  };
+  const rings = [0.33, 0.66, 1].map(lv => {
+    const pts = DIMS.map((_, i) => pt(i, lv).map(n => n.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="var(--radar-grid)" stroke-width="1"/>`;
+  }).join('');
+  const axes = DIMS.map((_, i) => {
+    const [x, y] = pt(i, 1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--radar-axis)"/>`;
+  }).join('');
+  const dataPts = DIMS.map((d, i) => pt(i, scores[d.k] / 100).map(n => n.toFixed(1)).join(',')).join(' ');
+  const labels = DIMS.map((d, i) => {
+    const [x, y] = pt(i, 1.24);
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="var(--radar-label)" font-size="11.5" text-anchor="middle" dominant-baseline="middle">${d.label} ${scores[d.k]}</text>`;
+  }).join('');
+
+  document.getElementById('radarBox').innerHTML = `
+    <svg viewBox="0 0 300 270" width="280" height="252" aria-label="五维抗诈能力雷达图">
+      ${rings}${axes}
+      <polygon points="${dataPts}" fill="rgba(46,230,168,0.22)" stroke="var(--green)" stroke-width="2"/>
+      ${DIMS.map((d, i) => { const [x, y] = pt(i, scores[d.k] / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--green)"/>`; }).join('')}
+      ${labels}
+    </svg>`;
+
+  const weakest = DIMS.reduce((a, b) => scores[a.k] <= scores[b.k] ? a : b);
+  document.getElementById('radarTip').innerHTML =
+    `<b style="color:var(--green)">当前最需留意：${weakest.label}（${scores[weakest.k]} 分）</b><br>${weakest.tip}`;
+  const testedCount = Object.values(tested).filter(Boolean).length;
+  document.getElementById('radarStrip').textContent =
+    `已完成 ${doneKeys.length} / 5 项体验 · 已实测 ${testedCount} / 5 个维度` + (testedCount === 0 ? '（先去做几道题或玩一局，雷达图会按真实表现更新）' : '');
+
+  // Family Card Preview & Canvas PNG Download
+  const toEl = document.getElementById('famTo');
+  const qEl = document.getElementById('famQ');
+  const nEl = document.getElementById('famNote');
+  const prevEl = document.getElementById('famPrev');
+
+  function updatePrev() {
+    prevEl.textContent = '';
+    const d1 = document.createElement('div');
+    d1.append('发给：');
+    const b1 = document.createElement('b');
+    b1.textContent = toEl.value || '家里人';
+    d1.appendChild(b1);
+
+    const d2 = document.createElement('div');
+    d2.style.marginTop = '4px';
+    d2.append('家庭暗号：');
+    const b2 = document.createElement('b');
+    b2.textContent = qEl.value || '咱家暗号';
+    d2.appendChild(b2);
+
+    const d3 = document.createElement('div');
+    d3.style.marginTop = '4px';
+    d3.style.color = '#8fbfae';
+    d3.textContent = nEl.value || '';
+
+    prevEl.appendChild(d1);
+    prevEl.appendChild(d2);
+    prevEl.appendChild(d3);
+  }
+  [toEl, qEl, nEl].forEach(el => el.addEventListener('input', updatePrev));
+  updatePrev();
+
+  function wrapLines(ctx, text, maxW) {
+    const lines = [];
+    let cur = '';
+    for (const ch of text) {
+      if (ctx.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  document.getElementById('dlCard').onclick = () => {
+    const FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+    const cv = document.createElement('canvas');
+    const mctx = cv.getContext('2d');
+    mctx.font = 'bold 34px ' + FONT;
+    const qLines = wrapLines(mctx, qEl.value || '咱家第一只宠物叫什么？', 620);
+    mctx.font = 'bold 25px ' + FONT;
+    const nLines = wrapLines(mctx, '叮嘱：' + (nEl.value || ''), 624);
+
+    const qBoxH = Math.max(210, 128 + qLines.length * 48);
+    const nBoxH = Math.max(140, 72 + nLines.length * 42);
+    const rulesY0 = 206 + qBoxH + 66;
+    const nBoxY = rulesY0 + 3 * 74 + 10;
+    const footY = nBoxY + nBoxH + 34;
+    const totalH = footY + 72 + 64;
+
+    cv.width = 800;
+    cv.height = totalH;
+    const ctx = cv.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 800, totalH);
+    bg.addColorStop(0, '#090d12');
+    bg.addColorStop(1, '#101822');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 800, totalH);
+
+    roundRectPath(ctx, 28, 28, 744, totalH - 56, 28);
+    ctx.strokeStyle = 'rgba(46,230,168,0.55)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    roundRectPath(ctx, 64, 64, 280, 42, 21);
+    ctx.fillStyle = 'rgba(46,230,168,0.14)';
+    ctx.fill();
+    ctx.fillStyle = '#2ee6a8';
+    ctx.font = 'bold 21px ' + FONT;
+    ctx.fillText('别接 · 家庭防骗暗号卡', 86, 92);
+
+    const titleText = '写给：' + (toEl.value || '家里人');
+    let titleSize = 42;
+    ctx.fillStyle = '#f5f6f8';
+    while (titleSize > 24) {
+      ctx.font = 'bold ' + titleSize + 'px ' + FONT;
+      if (ctx.measureText(titleText).width <= 672) break;
+      titleSize -= 2;
+    }
+    ctx.fillText(titleText, 64, 168, 672);
+
+    roundRectPath(ctx, 60, 206, 680, qBoxH, 20);
+    ctx.fillStyle = '#151c26';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,165,36,0.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f5a524';
+    ctx.font = 'bold 23px ' + FONT;
+    ctx.fillText('遇事对暗号（防 AI 换脸 / 拟声借钱）', 88, 254);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px ' + FONT;
+    qLines.forEach((ln, i) => {
+      ctx.fillText(ln, 88, 314 + i * 48);
+    });
+
+    const rules = [
+      ['01', '视频借钱、要钱，立刻挂断打旧号码核实'],
+      ['02', '验证码、银行卡密码、屏幕共享绝对不给'],
+      ['03', '说涉案保密不许问家人的，100% 是骗子']
+    ];
+    rules.forEach((item, idx) => {
+      const y = rulesY0 + idx * 74;
+      roundRectPath(ctx, 64, y - 28, 42, 38, 10);
+      ctx.fillStyle = 'rgba(46,230,168,0.16)';
+      ctx.fill();
+      ctx.fillStyle = '#2ee6a8';
+      ctx.font = 'bold 21px ' + FONT;
+      ctx.fillText(item[0], 73, y - 1);
+
+      ctx.fillStyle = '#e5e9f0';
+      ctx.font = 'bold 27px ' + FONT;
+      ctx.fillText(item[1], 122, y);
+    });
+
+    roundRectPath(ctx, 60, nBoxY, 680, nBoxH, 18);
+    ctx.fillStyle = '#0e261e';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(46,230,168,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#9cefd1';
+    ctx.font = 'bold 25px ' + FONT;
+    nLines.forEach((ln, i) => {
+      ctx.fillText(ln, 88, nBoxY + 54 + i * 42);
+    });
+
+    roundRectPath(ctx, 60, footY, 680, 72, 16);
+    ctx.fillStyle = 'rgba(255,77,77,0.14)';
+    ctx.fill();
+    ctx.fillStyle = '#ff7b7b';
+    ctx.font = 'bold 28px ' + FONT;
+    ctx.fillText('反诈预警专线：96110   |   紧急止付报警：110', 84, footY + 46);
+
+    const a = document.createElement('a');
+    a.download = '家庭防骗暗号卡.png';
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  };
+
+  /* AI 个人抗诈诊断处方 */
+  const diagBtn = document.getElementById('aiDiagBtn');
+  const diagOut = document.getElementById('aiDiagOut');
+  if (diagBtn && diagOut) {
+    diagBtn.onclick = async () => {
+      if (diagBtn.disabled) return;
+      diagBtn.disabled = true;
+      const oldTxt = diagBtn.textContent;
+      diagBtn.textContent = 'AI 正在汇总你的抗诈画像…';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        try {
+          const tk = localStorage.getItem('firstyear.token') || '';
+          if (tk) headers['Authorization'] = 'Bearer ' + tk;
+        } catch (e) {}
+        const res = await fetch('/api/ai/diagnose', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ scores, done: doneKeys, quiz: q, game: g, reverse: r, scan: s })
+        });
+        if (res.status === 401 || res.status === 403) {
+          try { localStorage.removeItem('firstyear.token'); } catch (e) {}
+        }
+        const d = await res.json();
+        if (!res.ok || !d.ok || !d.result) {
+          diagOut.style.display = 'block';
+          diagOut.textContent = (d && d.error) || '暂时没能生成诊断，请稍后再试。';
+          return;
+        }
+        const out = d.result;
+        diagOut.textContent = '';
+        diagOut.style.display = 'block';
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px';
+        const h = document.createElement('b');
+        h.style.fontSize = '14.5px';
+        h.textContent = out.headline || '个人抗诈诊断处方';
+        const badge = document.createElement('span');
+        badge.className = 'ai-badge ' + (out.source === 'llm' ? 'live' : 'rules');
+        badge.textContent = out.source === 'llm' ? 'AI 实时诊断' : '离线智能处方';
+        top.append(h, badge);
+
+        const rtag = document.createElement('div');
+        rtag.style.cssText = 'font-size:12px;color:var(--dim);margin-bottom:6px';
+        rtag.textContent = out.risk_tag || '';
+
+        const ul = document.createElement('ol');
+        ul.className = 'diag-list';
+        (out.actions || []).forEach(act => {
+          const li = document.createElement('li');
+          li.textContent = act;
+          ul.appendChild(li);
+        });
+
+        const btns = document.createElement('div');
+        btns.className = 'diag-actions';
+        if (out.recommended_module && out.recommended_module.path) {
+          const goA = document.createElement('a');
+          goA.className = 'ai-btn';
+          goA.style.textDecoration = 'none';
+          goA.href = out.recommended_module.path;
+          goA.textContent = out.recommended_module.label || '前往针对性训练 →';
+          btns.appendChild(goA);
+        }
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'ai-btn';
+        applyBtn.id = 'applyFamSug';
+        applyBtn.textContent = '一键填入右侧家庭暗号卡 →';
+        applyBtn.onclick = () => {
+          if (out.suggested_family_q) qEl.value = out.suggested_family_q;
+          if (out.suggested_family_note) nEl.value = out.suggested_family_note;
+          updatePrev();
+          applyBtn.textContent = '已同步至右侧暗号卡 ✓';
+          prevEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+        btns.appendChild(applyBtn);
+
+        diagOut.append(top, rtag, ul, btns);
+      } catch (e) {
+        diagOut.style.display = 'block';
+        diagOut.textContent = '网络开小差了，请稍后重试。';
+      } finally {
+        diagBtn.disabled = false;
+        diagBtn.textContent = oldTxt;
+      }
+    };
+  }
+})();
+</script>
+<script>
+/* ============ 工业流水线解剖 & 泄密黑产档案 ============ */
+(function(){
+  const PIPE = [
+    {
+      tech: '【引流买料组】批量购买快递面单/电商脱敏黑产库，配合境外 GOIP / VoIP 改号设备落地群呼与伪基站短信。',
+      psy: '「日常防备盲区」——人们以为接个电话、领个快递小礼品不花钱就没风险，第一步就已经进了筛选漏斗。',
+      slide: '你只是随手接起一个显示“400”或本地号段的来电。破局点：不认识的号码先挂断，真有急事他会用官方 App 通知。'
+    },
+    {
+      tech: '【信息拼接组】社工库自动关联姓名、卡号尾号、最近购买商品；高阶团伙甚至用 3 秒录音做 AI 声纹与实时换脸。',
+      psy: '「权威服从 + 信息差」——人脑天然把“能报出我隐私的人”等同于“官方内部人员”，防线在这一步塌掉 60%。',
+      slide: '听到订单号和卡尾号一模一样，你心里开始想“应该不是骗子”。破局点：他知道你的事，只说明你的信息被卖过。'
+    },
+    {
+      tech: '【话术攻坚组】固定 A/B 测试脚本库 + 伪造带倒计时的钓鱼网页/假通缉令生成页，制造视觉与时间双重压迫。',
+      psy: '「损失厌恶 + 杏仁核劫持」——面对“今晚过期/涉嫌洗钱”，恐惧与急躁压倒理性脑，让你失去横向对比的能力。',
+      slide: '你一心想着“两分钟赶紧处理完别扣钱”，顺着他的节奏点头。破局点：越催你立刻办的，越要硬停下来等十分钟。'
+    },
+    {
+      tech: '【心理隔离协议】要求“去安静地方”、“开启通话保密/勿扰”甚至诱导安装腾讯会议等工具开启屏幕共享远控。',
+      psy: '「认知隧道 + 社会孤立」——一旦身边没有第二个人插嘴提醒，骗子的话就成了你此刻唯一的现实。',
+      slide: '怕丢人或怕“涉密连累家人”，你没有给爸妈或室友打那通核实电话。破局点：任何不许问家人的事，100% 是骗局。'
+    },
+    {
+      tech: '【水房洗钱组】通过木马拦截短信、屏幕共享窃取密码，配合虚拟币 USDT、跑分车队或网约车取现黄金秒级分流。',
+      psy: '「沉没成本 + 服从惯性」——前面已经配合了十分钟、甚至垫过小钱，最后念验证码或转账几乎是顺水推舟。',
+      slide: '验证码念出口的 14 秒后钱被划走。破局点：死守验证码、屏幕共享、陌生账户转账三条底线；已转立刻打 110 止付。'
+    }
+  ];
+
+  const steps = document.querySelectorAll('#pipeChain .step');
+  function showPipe(idx) {
+    const item = PIPE[idx] || PIPE[0];
+    steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.getElementById('pdTech').textContent = item.tech;
+    document.getElementById('pdPsy').textContent = item.psy;
+    document.getElementById('pdSlide').textContent = item.slide;
+  }
+  steps.forEach(s => {
+    s.addEventListener('click', () => showPipe(Number(s.dataset.step) || 0));
+  });
+  showPipe(0);
+
+  const LEAKS = {
+    parcel: { price: 1.5, field: '真实姓名、手机号、家庭住址、最近网购品名（例如上个月买的被子）' },
+    wifi:   { price: 2.0, field: '设备 MAC/IMEI 识别码、常驻商圈位置、常用金融类 App 列表' },
+    qr:     { price: 1.8, field: '微信号与昵称、社交活跃时段、对“小额补贴/免费礼品”的高响应标签' },
+    pwd:    { price: 3.2, field: '历史撞库邮箱/密码组合、常用注册手机号、关联平台账号画像' }
+  };
+  const chips = document.querySelectorAll('#leakLab .lchip');
+  function renderLeak() {
+    const active = [...chips].filter(c => c.classList.contains('on')).map(c => c.dataset.lk);
+    const total = active.reduce((acc, k) => acc + (LEAKS[k] ? LEAKS[k].price : 0), 0);
+    const fields = active.map(k => LEAKS[k].field);
+    const box = document.getElementById('leakDossier');
+    if (!active.length) {
+      box.innerHTML = '<div class="ld-top">[黑产目标档案 · 暂无泄露字段]</div><div class="ld-line">点选上方习惯，看看骗子在打电话前已经掌握了多少你的信息。</div>';
+      return;
+    }
+    box.innerHTML = `
+      <div class="ld-top">[黑产目标档案 · 暗网打包估价：¥${total.toFixed(1)} / 条 · 匹配剧本：假客服退款 / 冒充熟人]</div>
+      <div>已拼出字段：${fields.join('；')}</div>
+      <div class="ld-line"><b>真相：</b>他不是官方，他只是花 ¥${total.toFixed(1)} 买过你的数据，再挑你最着急的 30 秒打过来。</div>`;
+  }
+  chips.forEach(c => c.addEventListener('click', () => { c.classList.toggle('on'); renderLeak(); }));
+  renderLeak();
+
+  let leakRole = 'worker';
+  document.querySelectorAll('#leakRoles .lrole').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#leakRoles .lrole').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      leakRole = btn.dataset.role || 'worker';
+    });
+  });
+
+  const genLeakBtn = document.getElementById('genLeakBtn');
+  const leakAiOut = document.getElementById('leakAiOut');
+  if (genLeakBtn && leakAiOut) {
+    genLeakBtn.addEventListener('click', async () => {
+      const active = [...chips].filter(c => c.classList.contains('on')).map(c => c.dataset.lk);
+      if (!active.length) {
+        leakAiOut.style.display = 'block';
+        leakAiOut.textContent = '请先在上方勾选至少一项日常习惯，再生成针对你的定制剧本。';
+        return;
+      }
+      if (genLeakBtn.disabled) return;
+      genLeakBtn.disabled = true;
+      const oldTxt = genLeakBtn.textContent;
+      genLeakBtn.textContent = 'AI 正在推演骗子开场白…';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        try {
+          const tk = localStorage.getItem('firstyear.token') || '';
+          if (tk) headers['Authorization'] = 'Bearer ' + tk;
+        } catch (e) {}
+        const res = await fetch('/api/ai/leak-script', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ leaks: active, role: leakRole })
+        });
+        if (res.status === 401 || res.status === 403) {
+          try { localStorage.removeItem('firstyear.token'); } catch (e) {}
+        }
+        const d = await res.json();
+        if (!res.ok || !d.ok || !d.result) {
+          leakAiOut.style.display = 'block';
+          leakAiOut.textContent = (d && d.error) || '生成失败，请稍后重试。';
+          return;
+        }
+        const r = d.result;
+        leakAiOut.textContent = '';
+        leakAiOut.style.display = 'block';
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+        const title = document.createElement('b');
+        title.style.fontSize = '14.5px';
+        title.textContent = `${r.scam_type || '定制剧本'} · ${r.caller_id || ''}`;
+        const badge = document.createElement('span');
+        badge.className = 'ai-badge ' + (r.source === 'llm' ? 'live' : 'rules');
+        badge.textContent = r.source === 'llm' ? 'AI 实时推演' : '离线规则推演';
+        top.append(title, badge);
+
+        const qBox = document.createElement('div');
+        qBox.className = 'leak-quote';
+        qBox.textContent = `「${r.opener || ''}」`;
+
+        const tdList = document.createElement('div');
+        tdList.className = 'leak-td';
+        (r.teardown || []).forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'leak-td-item';
+          const b = document.createElement('b');
+          b.textContent = `[${item.tactic || '拆解'}]`;
+          const sp = document.createElement('span');
+          sp.textContent = `「${item.phrase || ''}」→ ${item.why || ''}`;
+          row.append(b, sp);
+          tdList.appendChild(row);
+        });
+
+        const ctr = document.createElement('div');
+        ctr.className = 'leak-counter';
+        ctr.textContent = `反制动作：${r.counter || ''}`;
+
+        leakAiOut.append(top, qBox, tdList, ctr);
+      } catch (e) {
+        leakAiOut.style.display = 'block';
+        leakAiOut.textContent = '网络开小差了，请稍后重试。';
+      } finally {
+        genLeakBtn.disabled = false;
+        genLeakBtn.textContent = oldTxt;
+      }
+    });
+  }
+})();
+
+/* ============ 伪造物证显微镜 & 图鉴折叠 ============ */
+(function(){
+  const EV_DATA = {
+    doc: {
+      title: '伪造公检法文书 · 3 处硬伤',
+      propHtml: `
+        <div class="ev-doc">
+          <div class="ev-doc-top">XX市公安局刑事拘捕与资金冻结令<button class="ev-pin on" data-pin="0" type="button">1</button></div>
+          <div class="ev-doc-no">文号：公刑字〔2026〕第99041号（线上送达版）</div>
+          <p>兹查明当事人名下银行卡涉嫌跨省洗钱案，涉案金额 230 万元。现责令当事人保持通话保密，立即将名下存款转入「公安部资金安全审查账户」<button class="ev-pin" data-pin="2" type="button">3</button> 配合核验。</p>
+          <p>若两小时内未完成资金自证清白，将依法冻结名下全部账户并网上追逃。</p>
+          <div class="ev-doc-foot"><button class="ev-pin" data-pin="1" type="button">2</button><div class="ev-seal">市公安局<br>刑侦专案</div></div>
+        </div>`,
+      tells: [
+        ['红头文件微信/线上送达', '真公安办案、冻结或拘捕必须由民警当面出示证件和纸质文书，绝不会通过微信、QQ 或短信发图片“线上送达”。'],
+        ['公章与排版格式造假', '“刑侦专案”并非法定印章规范用语，红头排版缺主送机关和签发人，电子图片里的公章全都能用模板 10 秒 P 出来。'],
+        ['虚构的“安全账户”', '国家司法机关和银行系统根本不存在“资金安全审查账户”，凡是让你转钱“自证清白”的，100% 是诈骗。']
+      ]
+    },
+    card: {
+      title: '快递盒刮刮卡 · 3 处硬伤',
+      propHtml: `
+        <div class="ev-card">
+          <div class="ev-card-h">
+            <b>双十一回馈 · 品牌水果一箱免费领</b>
+            <span class="ev-card-tag">匿名礼券 <button class="ev-pin on" data-pin="0" type="button">1</button></span>
+          </div>
+          <div class="ev-foil">刮开涂层 · 特等奖：88 元现金 + 礼盒</div>
+          <div class="ev-qr">
+            <svg viewBox="0 0 36 36" width="44" height="44" aria-hidden="true" style="flex:none;background:#fff;padding:3px;border-radius:4px">
+              <rect x="2" y="2" width="10" height="10" fill="#111"/><rect x="24" y="2" width="10" height="10" fill="#111"/>
+              <rect x="2" y="24" width="10" height="10" fill="#111"/><rect x="15" y="15" width="6" height="6" fill="#111"/>
+              <rect x="24" y="24" width="6" height="6" fill="#111"/>
+            </svg>
+            <div>微信扫码加官方客服进福利群领取 <button class="ev-pin" data-pin="1" type="button">2</button><br><span style="opacity:.78">（进群先领小红包，再做点赞返利任务 <button class="ev-pin" data-pin="2" type="button">3</button>）</span></div>
+          </div>
+        </div>`,
+      tells: [
+        ['无正规商家与订单主体', '卡片上没有真实店铺名称、官方客服电话和订单对应关系，往往是通过黑产买来的快递面单地址批量混投进包裹里的。'],
+        ['强迫扫码加个人微信进群', '正规电商售后与抽奖全部在购物 App 站内完成，绝不会印个二维码把你拉进私人微信群或下载野鸡 App。'],
+        ['小礼品只是刷单杀猪盘诱饵', '先真给你发几块钱红包或一箱便宜水果卸下防备，第 3 步立刻转入“垫资 98 返 120”的连环刷单诈骗。']
+      ]
+    }
+  };
+
+  let curEv = 'doc', curPin = 0;
+  function renderEvidence() {
+    const d = EV_DATA[curEv] || EV_DATA.doc;
+    const propBox = document.getElementById('evPropBox');
+    const titleEl = document.getElementById('evTitle');
+    const listEl = document.getElementById('evList');
+    if (!propBox || !listEl) return;
+    propBox.innerHTML = d.propHtml;
+    titleEl.textContent = d.title;
+    propBox.querySelectorAll('.ev-pin').forEach((p) => {
+      const pi = Number(p.dataset.pin) || 0;
+      p.classList.toggle('on', pi === curPin);
+      p.onclick = () => { curPin = pi; renderEvidence(); };
+    });
+    listEl.innerHTML = d.tells.map((t, idx) => `
+      <button class="ev-item ${idx === curPin ? 'on' : ''}" data-ti="${idx}" type="button">
+        <b>${idx + 1}</b>
+        <span><strong style="display:block;margin-bottom:2px">${t[0]}</strong>${t[1]}</span>
+      </button>`).join('');
+    listEl.querySelectorAll('.ev-item').forEach(btn => {
+      btn.onclick = () => { curPin = Number(btn.dataset.ti) || 0; renderEvidence(); };
+    });
+  }
+  document.querySelectorAll('.ev-tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.ev-tab').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      curEv = t.dataset.ev || 'doc';
+      curPin = 0;
+      renderEvidence();
+    };
+  });
+  renderEvidence();
+
+  let showAllTypes = false, showAllMeans = false;
+  function syncAtlasCollapse() {
+    const tCards = document.querySelectorAll('#typeGrid .type');
+    tCards.forEach((c, i) => c.classList.toggle('atlas-hidden', !showAllTypes && i >= 4));
+    const tb = document.getElementById('toggleTypes');
+    if (tb) tb.textContent = showAllTypes ? '收起部分卡片 ↑' : `展开全部 ${tCards.length} 类骗局（还有 ${Math.max(0, tCards.length - 4)} 类）↓`;
+
+    const mCards = document.querySelectorAll('#meanGrid .mean');
+    mCards.forEach((c, i) => c.classList.toggle('atlas-hidden', !showAllMeans && i >= 6));
+    const mb = document.getElementById('toggleMeans');
+    if (mb) mb.textContent = showAllMeans ? '收起部分手段 ↑' : `展开全部 ${mCards.length} 种手段（还有 ${Math.max(0, mCards.length - 6)} 种）↓`;
+  }
+  const tb = document.getElementById('toggleTypes');
+  const mb = document.getElementById('toggleMeans');
+  if (tb) tb.onclick = () => { showAllTypes = !showAllTypes; syncAtlasCollapse(); };
+  if (mb) mb.onclick = () => { showAllMeans = !showAllMeans; syncAtlasCollapse(); };
+  syncAtlasCollapse();
 })();
 </script>
 </body>
